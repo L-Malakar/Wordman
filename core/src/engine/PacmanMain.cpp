@@ -62,6 +62,92 @@ static void showFatalError(const std::string& text)
 #endif
 }
 
+#ifdef _WIN32
+// Returns the folder THIS exe lives in (no trailing slash); empty on failure.
+static std::wstring exeFolder()
+{
+    wchar_t exePath[MAX_PATH];
+    if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) > 0) {
+        std::wstring dir(exePath);
+        const size_t cut = dir.find_last_of(L"\\/");
+        if (cut != std::wstring::npos && cut > 0)
+            return dir.substr(0, cut);
+    }
+    return {};
+}
+
+#ifdef WORDMAN_EMBEDDED_PAYLOAD
+// Self-installing build: the package payload (main/ + every runtime DLL,
+// never Wordman.exe itself) rides inside this exe as RCDATA resource 2.
+// If the files are not next to the exe yet - a bare copy on the desktop,
+// a fresh folder - unpack them there once, and the game starts normally
+// afterwards. An existing install already has everything and skips this.
+static void unpackPayloadIfNeeded()
+{
+    const bool haveData = std::filesystem::exists("main/Data/word.txt");
+    const bool haveDlls = std::filesystem::exists("libsfml-graphics-3.dll")
+                       || std::filesystem::exists("sfml-graphics-3.dll");
+    if (haveData && haveDlls) return;
+
+    std::cerr << "[Payload] game files not found next to this exe - unpacking the embedded package...\n";
+    HRSRC res = FindResourceW(nullptr, MAKEINTRESOURCEW(2), RT_RCDATA);
+    HGLOBAL handle = res ? LoadResource(nullptr, res) : nullptr;
+    const void* data = handle ? LockResource(handle) : nullptr;
+    const DWORD size = handle ? SizeofResource(nullptr, res) : 0;
+    if (!data || size == 0) {
+        std::cerr << "[Payload] no embedded package found - cannot self-install\n";
+        return;
+    }
+
+    wchar_t tempDir[MAX_PATH];
+    if (!GetTempPathW(MAX_PATH, tempDir)) return;
+    const std::wstring zipPath = std::wstring(tempDir) + L"Wordman_payload.zip";
+    HANDLE f = CreateFileW(zipPath.c_str(), GENERIC_WRITE, 0, nullptr,
+                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    DWORD written = 0;
+    WriteFile(f, data, size, &written, nullptr);
+    CloseHandle(f);
+    if (written != size) {
+        std::cerr << "[Payload] could not write the payload zip\n";
+        DeleteFileW(zipPath.c_str());
+        return;
+    }
+
+    const std::wstring dest = exeFolder();
+    if (dest.empty()) {
+        DeleteFileW(zipPath.c_str());
+        return;
+    }
+
+    // Expand-Archive is built into Windows 10 1809 and later; the payload
+    // overwrites game files but never deletes anything (saves survive).
+    std::wstring cmd =
+        L"powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "
+        L"\"Expand-Archive -LiteralPath '" + zipPath + L"' -DestinationPath '" + dest + L"' -Force\"";
+    STARTUPINFOW si{};
+    si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
+    PROCESS_INFORMATION pi{};
+    if (CreateProcessW(nullptr, &cmd[0], nullptr, nullptr, FALSE,
+                       CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+        WaitForSingleObject(pi.hProcess, 120000);   // up to 2 min on slow disks
+        DWORD exitCode = 1;
+        GetExitCodeProcess(pi.hProcess, &exitCode);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        const bool ok = std::filesystem::exists("main/Data/word.txt");
+        std::cerr << "[Payload] unpack " << (ok ? "complete" : "failed")
+                  << " (exit code " << exitCode << ")\n";
+    } else {
+        std::cerr << "[Payload] could not start the unpacker\n";
+    }
+    DeleteFileW(zipPath.c_str());
+}
+#endif
+#endif
+
 static int gameMain();
 
 int main()
@@ -70,18 +156,18 @@ int main()
     {   // Work from THIS exe's folder, no matter how the game was started:
         // double click, a shortcut with a different "Start in", a terminal.
         // Without this, an exe launched from elsewhere sees no assets at all.
-        wchar_t exePath[MAX_PATH];
-        if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) > 0) {
-            std::wstring dir(exePath);
-            const size_t cut = dir.find_last_of(L"\\/");
-            if (cut != std::wstring::npos && cut > 0)
-                SetCurrentDirectoryW(dir.substr(0, cut).c_str());
-        }
+        const std::wstring dir = exeFolder();
+        if (!dir.empty()) SetCurrentDirectoryW(dir.c_str());
     }
 #endif
     // Everything the game prints to std::cerr goes into error.log (the console is hidden)
     std::ofstream errorLog("error.log");
     std::streambuf* oldBuf = std::cerr.rdbuf(errorLog.rdbuf());
+#ifdef WORDMAN_EMBEDDED_PAYLOAD
+    // Self-installing build: unpack the embedded package before the game
+    // loads anything, so a bare startup exe just works.
+    unpackPayloadIfNeeded();
+#endif
 
     int rc = 1;
     try {
