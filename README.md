@@ -43,8 +43,8 @@ The game with mixer of word finding genre!
     <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-windows-x64.zip">Download</a></td>
   </tr>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.1)</b> startup exe (self-installing — run it anywhere and it unpacks the game files on first start): (<code>Wordman_v0.1.1-startup.exe</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-startup.exe">Download</a></td>
+    <td align="left"><b>Word-Man (v0.1.1)</b> installer (standard wizard: license, install folder, desktop-shortcut option, uninstaller included): (<code>Wordman_v0.1.1-setup.exe</code>)</td>
+    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-setup.exe">Download</a></td>
   </tr>
   <tr>
     <td align="left"><b>Source Code</b>: (<a href="https://github.com/L-Malakar/Wordman"><code>Wordman-main.zip</code></a>)</td>
@@ -60,12 +60,12 @@ The game with mixer of word finding genre!
   </tr>
 </table>
 
-> ✅ **Both downloads work.** The zip is the full package: extract it, open
-> the `Wordman` folder and run `Wordman.exe`. The startup exe is
-> self-installing: put it anywhere (or into an existing install) and run it —
-> on first start it unpacks the game files and every DLL next to itself, then
-> starts. It never touches your saves in `main/Data/User_data/`. The first
-> start of the startup exe takes a few extra seconds while it unpacks.
+> ✅ **The installer is the normal way to install.** Run `setup.exe` and
+> click through the wizard: pick the install folder, tick the desktop
+> shortcut, play. Word-Man then appears in "Apps & features" with a real
+> uninstaller. The zip is the portable alternative: extract it, open the
+> `Wordman` folder and run `Wordman.exe` — nothing is installed. Saves live
+> in the install folder (`main\Data\User_data\`) either way.
 
 # Build from source (`Windows`)
 
