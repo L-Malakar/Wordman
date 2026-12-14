@@ -90,7 +90,10 @@ static void unpackPayloadIfNeeded()
     if (haveData && haveDlls) return;
 
     std::cerr << "[Payload] game files not found next to this exe - unpacking the embedded package...\n";
-    HRSRC res = FindResourceW(nullptr, MAKEINTRESOURCEW(2), RT_RCDATA);
+    // RCDATA is predefined resource type id 10. The RT_RCDATA macro expands
+    // to the ANSI (LPSTR) variant in non-UNICODE builds, which FindResourceW
+    // rejects - so pass the type id through the wide macro directly.
+    HRSRC res = FindResourceW(nullptr, MAKEINTRESOURCEW(2), MAKEINTRESOURCEW(10));
     HGLOBAL handle = res ? LoadResource(nullptr, res) : nullptr;
     const void* data = handle ? LockResource(handle) : nullptr;
     const DWORD size = handle ? SizeofResource(nullptr, res) : 0;
