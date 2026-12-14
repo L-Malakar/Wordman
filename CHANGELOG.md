@@ -63,14 +63,14 @@ Fix release for the first CI-built Windows package.
 
 - The release zip now extracts into a `Wordman/` folder: unzip it, open the
   folder and run `Wordman.exe`.
-- **The startup exe is now self-installing.** CI embeds the whole package
-  (the `main/` data folder and every runtime DLL) inside
-  `Wordman_v0.1.1-startup.exe`. On a bare first start it unpacks everything
-  next to itself and then runs, and an existing install — files already
-  present — skips the unpack entirely. Running it no longer ends in the
-  51-missing-files popup; it simply works wherever it is. The unpack
-  overwrites game files but deletes nothing, so saves in
-  `main/Data/User_data/` always survive.
+- **A real Windows installer now ships with the release.** CI compiles
+  `Wordman_v0.1.1-setup.exe` with Inno Setup from the exact files that go
+  into the zip. It is a standard wizard: license page, install-folder
+  choice, a desktop-shortcut checkbox and "launch Word-Man" on the finish
+  page. Word-Man appears in "Apps & features" with a proper uninstaller;
+  files the game creates later (saves in `main\Data\User_data\`) are not
+  touched by uninstalling. The portable zip stays exactly as it was, and
+  the bare startup exe is replaced by the installer.
 
 ## [0.1.0] — 2026-12-13
 
