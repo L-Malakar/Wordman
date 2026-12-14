@@ -1,7 +1,7 @@
 # Builds Word-Man for Windows (same flags as build.bat) and attaches the exe
 # to a GitHub Release when you push a version tag (for example: 0.1.1 —
 # the tag does not need a "v" prefix, but one is accepted too).
-# Every push to main also produces the exe as a downloadable workflow artifact.
+# Every push to main also produces the package zip as a downloadable artifact.
 
 name: Windows Build
 
@@ -125,9 +125,6 @@ jobs:
             echo "ok: ${req}"
           done
 
-          # The requested release file name: Wordman_v<version>-startup.exe
-          cp Wordman/Wordman.exe "Wordman_v${VER}-startup.exe"
-
       - name: Package the full zip and VERIFY it
         shell: pwsh
         run: |
@@ -189,14 +186,13 @@ jobs:
           if ($exe.Length -lt 500KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
 
           Write-Host "ZIP VERIFIED: $dlls DLLs, $sfx SFX, $gifs GIFs, exe $([math]::Round($exe.Length/1MB,1)) MB"
-          Get-ChildItem $zip, "Wordman_v*-startup.exe" | Select-Object Name, Length
+          Get-ChildItem $zip | Select-Object Name, Length
 
       - name: Upload build artifacts (every run)
         uses: actions/upload-artifact@v4
         with:
           name: Wordman-Windows
           path: |
-            Wordman_v*-startup.exe
             Wordman_v*-windows-x64.zip
           if-no-files-found: error
 
@@ -205,6 +201,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            Wordman_v*-startup.exe
             Wordman_v*-windows-x64.zip
           generate_release_notes: true
