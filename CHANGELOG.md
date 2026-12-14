@@ -25,6 +25,12 @@ Fix release for the first CI-built Windows package.
 - Download links in the README and the release notes now use the real
   release tag format (`0.1.0`, `0.1.1` — without a `v` prefix), matching the
   tags created on GitHub.
+- Fixed the CI sanity check itself: it searched for `sfml-graphics*.dll`,
+  but MSYS2 names the SFML libraries `libsfml-*-3.dll` (with the `lib`
+  prefix). The check failed right after all DLLs had been collected
+  correctly; it now greps the bundled list for the real names, including the
+  recursive dependencies the collection added (libpng, zlib, brotli,
+  harfbuzz, mbedtls, …).
 
 ### Changed
 
