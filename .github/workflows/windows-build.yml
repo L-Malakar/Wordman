@@ -60,8 +60,27 @@ jobs:
         shell: msys2 {0}
         run: |
           set -e
-          cp -r main/assets Wordman/
-          cp -r main/Data Wordman/
+
+          # The exe loads "main/..." relative to its own folder, so the package
+          # needs main/ NEXT TO the exe: Wordman/main/assets + Wordman/main/Data.
+          # (cp -r main/assets Wordman/ would put them at Wordman/assets - the
+          #  wrong level - which is exactly the "many files are missing" bug.)
+          mkdir -p Wordman/main
+          cp -r main/. Wordman/main/
+
+          # Fail fast if the game data did not arrive (saves a whole build cycle)
+          for f in Wordman/main/Data/word.txt \
+                   Wordman/main/assets/TxT/PressStart2P-Regular.ttf \
+                   Wordman/main/assets/TxT/name/crackman.ttf \
+                   Wordman/main/assets/graphic/game/logo.png \
+                   Wordman/main/assets/graphic/game/map/map_full_.png \
+                   Wordman/main/assets/audio/SFX/game_start.mp3; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: $f is missing after copying - is it committed to the repository?"
+              exit 1
+            fi
+          done
+          echo "game data in place: Wordman/main/{assets,Data}"
 
           # 1) The DLL set build.bat copies after a local build (known good start)
           for p in "*sfml*.dll" "libgcc_s_seh-1.dll" "libstdc++-6.dll" \
