@@ -43,7 +43,7 @@ The game with mixer of word finding genre!
     <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-windows-x64.zip">Download</a></td>
   </tr>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.1)</b> exe only (for updating an existing install — see the note below): (<code>Wordman_v0.1.1-startup.exe</code>)</td>
+    <td align="left"><b>Word-Man (v0.1.1)</b> startup exe (self-installing — run it anywhere and it unpacks the game files on first start): (<code>Wordman_v0.1.1-startup.exe</code>)</td>
     <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-startup.exe">Download</a></td>
   </tr>
   <tr>
@@ -60,14 +60,12 @@ The game with mixer of word finding genre!
   </tr>
 </table>
 
-> ⚠️ **The `startup.exe` alone will not run — it is only for updating an
-> existing install** that already has the DLLs and the `main/` folder next to
-> it. For a fresh install, download the full zip: it contains `Wordman.exe`,
-> every runtime DLL and the whole `main/` data folder. Unzip it, open the
-> `Wordman` folder and run `Wordman.exe` from **inside that folder** (not
-> from inside the zip preview). If you run the bare `startup.exe` by itself,
-> the game now explains exactly this in its error popup. Your saves (high
-> scores, volume, fullscreen) are kept in `main/Data/User_data/`.
+> ✅ **Both downloads work.** The zip is the full package: extract it, open
+> the `Wordman` folder and run `Wordman.exe`. The startup exe is
+> self-installing: put it anywhere (or into an existing install) and run it —
+> on first start it unpacks the game files and every DLL next to itself, then
+> starts. It never touches your saves in `main/Data/User_data/`. The first
+> start of the startup exe takes a few extra seconds while it unpacks.
 
 # Build from source (`Windows`)
 
