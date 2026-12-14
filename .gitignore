@@ -1,0 +1,24 @@
+# =========================================================
+#  Word-Man .gitignore
+# =========================================================
+
+# --- Build output (created by build.bat: exe, DLLs, app.rc, app_res.o) ---
+/Wordman/
+*.o
+*.obj
+
+# --- Runtime files the game creates on first run (keep them out of the repo) ---
+error.log
+main/Data/User_data/
+
+# --- Local release notes folder (notes are pasted into GitHub Releases) ---
+Gitmd/
+
+# --- Packaged zips (releases are attached to GitHub Releases, not committed) ---
+/*.zip
+
+# --- System / editor junk ---
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
