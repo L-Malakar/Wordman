@@ -63,10 +63,13 @@ Fix release for the first CI-built Windows package.
 
 - The release zip now extracts into a `Wordman/` folder: unzip it, open the
   folder and run `Wordman.exe`.
-- **There is now exactly one download: the full zip.** The bare
-  `Wordman_v0.1.1-startup.exe` file is gone from the release — it could not
-  run by itself (no DLLs, no `main/` folder next to it), and running it alone
-  was the top cause of "many files are missing" reports.
+- **The release ships the update-only `Wordman_v0.1.1-startup.exe` again.**
+  It is for swapping the exe of an existing install that already has the
+  DLLs and the `main/` folder next to it; for a fresh install, download the
+  zip. Running the bare startup file by itself cannot work — the game now
+  says exactly that in its popup (with the fix), instead of only listing
+  51 missing files. CI hash-checks that the startup exe is byte-identical
+  to the packaged `Wordman.exe` before publishing.
 
 ## [0.1.0] — 2026-12-13
 
