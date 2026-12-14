@@ -24,11 +24,19 @@ Fix release for the first CI-built Windows package.
   folder, so CI now copies the whole `main/` tree next to `Wordman.exe`,
   checks the copied files immediately, and verifies the extracted zip against
   the exact paths the game loads (word list, fonts, graphics, SFX, GIFs).
-- **Incomplete packages can no longer be published.** The workflow now
-  extracts the finished zip inside CI and verifies the exe, every DLL, the
-  word list, the fonts, all ghost folders, all 8 fruit SVGs, the map
-  graphics, the SFX set and the GIF animations before attaching anything to
-  the release.
+- **The error popup now lists every missing file by name.** The game used to
+  stop at the first failed texture (for example only `map.png`), hiding the
+  rest of the story. A new preflight pass runs before loading and checks all
+  51 game files — the word list, all fonts, the map graphics, every pickup
+  SVG, every ghost and Pac-Man animation, every sound — and prints each
+  missing one into `error.log` and the error popup, so the report says
+  exactly what is absent and from where.
+- **Incomplete packages can no longer be published.** The workflow extracts
+  the finished zip inside CI and verifies the exe, every DLL, the word list,
+  the fonts, all ghost folders, all 8 fruit SVGs, the map graphics, the SFX
+  set and the GIF animations — and now also compares every file under
+  `main/` in the zip against the repository, file by file, so no asset can
+  be silently lost in packaging.
 - Download links in the README and the release notes now use the real
   release tag format (`0.1.0`, `0.1.1` — without a `v` prefix), matching the
   tags created on GitHub.
@@ -38,6 +46,11 @@ Fix release for the first CI-built Windows package.
   correctly; it now greps the bundled list for the real names, including the
   recursive dependencies the collection added (libpng, zlib, brotli,
   harfbuzz, mbedtls, …).
+- Renamed two ghost animations whose file names had a typo:
+  `Blinky (RIght).gif` and `Inky (RIght).gif` are now `… (Right).gif`,
+  matching what the code loads. The game only ever found them because
+  Windows ignores letter case; on case-sensitive systems they counted as
+  missing.
 
 ### Changed
 
