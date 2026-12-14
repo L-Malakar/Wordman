@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to Word-Man are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.1] — 2026-12-14
+
+Fix release for the first CI-built Windows package.
+
+### Fixed
+
+- **The game no longer starts with files missing.** The CI package now ships
+  every runtime DLL: after the build, the workflow walks the full dependency
+  chain of the exe (with `ldd`) and copies each required DLL from MSYS2 —
+  SFML, OpenAL, freetype and their own dependencies (libpng, zlib, brotli,
+  …) — until nothing is left, and it fails the build if a core DLL is
+  missing.
+- **Incomplete packages can no longer be published.** The workflow now
+  extracts the finished zip inside CI and verifies the exe, every DLL, the
+  word list, the fonts, all ghost folders, all 8 fruit SVGs, the map
+  graphics, the SFX set and the GIF animations before attaching anything to
+  the release.
+- Download links in the README and the release notes now use the real
+  release tag format (`0.1.0`, `0.1.1` — without a `v` prefix), matching the
+  tags created on GitHub.
+
+### Changed
+
+- The release zip now extracts into a `Wordman/` folder: unzip it, open the
+  folder and run `Wordman.exe`.
+- The bare `Wordman_v0.1.1-startup.exe` file is an update-only file: by
+  itself it cannot run — it needs the DLLs and the `main/` folder that come
+  with the full zip. Always download the zip for a fresh install.
+
+## [0.1.0] — 2026-12-13
+
+First release of this repository: Word-Man, the Pac-Man game with a mix of
+word-finding, made with C++17 and SFML 3.
+
+### Added
+
+- **Classic mode** — the full maze: dots, power pellets, fruit bonuses,
+  scatter/chase ghost AI (Blinky, Pinky, Inky, Clyde), siren speed-up,
+  level progression and the level-clear flash.
+- **Word Finding mode** — eating dots reveals letters; the slot machine picks
+  the target word from `main/Data/word.txt`; find every letter to win the word.
+- **Ghost AI per personality** — Blinky chases directly (speeds up near the
+  end), Pinky aims 4 tiles ahead, Inky flanks using Blinky's position, Clyde
+  chases when far and retreats when close.
+- **Fruit pickups** — cherry, strawberry, orange, apple, melon, galaxian, bell
+  and key (SVG, rasterized with nanosvg), with a level fruit indicator.
+- **Title screen, menus and HUD** — WORD-MAN logo, character list, mode
+  select, pause, death, win and info screens; 1UP/HIGH SCORE, READY! and
+  GAME OVER, life icons.
+- **Settings** — volume popup with slider, mute, and fullscreen choice; saved
+  between sessions in `main/Data/User_data/`.
+- **High scores** — kept per mode, resettable from the menu.
+- **Quality-of-life** — resizable window with letterboxed 800×600 view,
+  window icon, embedded exe icon, hidden console with a popup when the game
+  stops due to an error, and a crash log in `error.log`.
+- **Build tooling** — `build.bat` for MSYS2 UCRT64 (g++, icon embedding, asset
+  sync, DLL copy) and a GitHub Actions workflow that builds Windows releases
+  automatically.
+
+### Notes
+
+- The version counter restarts at 0.1.0 with this repository; it is unrelated
+  to earlier builds of the project.
+- The code is licensed under the MIT License; third-party assets keep their
+  own licenses (see README → License).
+
+[0.1.1]: https://github.com/L-Malakar/Wordman/releases/tag/0.1.1
+[0.1.0]: https://github.com/L-Malakar/Wordman/releases/tag/0.1.0
