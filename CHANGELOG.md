@@ -51,14 +51,22 @@ Fix release for the first CI-built Windows package.
   matching what the code loads. The game only ever found them because
   Windows ignores letter case; on case-sensitive systems they counted as
   missing.
+- **The game finds its files no matter how it is started.** Windows starts an
+  exe in whatever folder it was launched from — a shortcut's "Start in" field
+  or a terminal can point somewhere else, and then the game sees no assets
+  at all. The game now switches to its own exe folder on start, so assets,
+  saves and `error.log` are always found next to it. If the data folder is
+  still genuinely absent, the error popup says exactly that (and how to fix
+  it) before listing the missing files.
 
 ### Changed
 
 - The release zip now extracts into a `Wordman/` folder: unzip it, open the
   folder and run `Wordman.exe`.
-- The bare `Wordman_v0.1.1-startup.exe` file is an update-only file: by
-  itself it cannot run — it needs the DLLs and the `main/` folder that come
-  with the full zip. Always download the zip for a fresh install.
+- **There is now exactly one download: the full zip.** The bare
+  `Wordman_v0.1.1-startup.exe` file is gone from the release — it could not
+  run by itself (no DLLs, no `main/` folder next to it), and running it alone
+  was the top cause of "many files are missing" reports.
 
 ## [0.1.0] — 2026-12-13
 
