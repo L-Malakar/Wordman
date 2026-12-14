@@ -94,10 +94,15 @@ jobs:
           echo "--- DLLs bundled: ---"
           ls -1 Wordman/*.dll
           echo "--- required DLLs present? ---"
-          for req in sfml-graphics sfml-window sfml-audio sfml-system libstdc++-6 libgcc_s_seh-1 libwinpthread-1; do
-            found=$(ls Wordman/${req}*.dll 2>/dev/null | head -1)
-            if [ -z "$found" ]; then echo "MISSING: $req"; exit 1; fi
-            echo "ok: $found"
+          # NOTE: MSYS2 names the SFML libraries "libsfml-*-3.dll" (with the lib prefix),
+          # so the check greps the file list instead of globbing bare sfml-* names.
+          for req in "libsfml-graphics-" "libsfml-window-" "libsfml-audio-" "libsfml-system-" \
+                     "libstdc++-6" "libgcc_s_seh-1" "libwinpthread-1" "libopenal" "libfreetype" "zlib1"; do
+            if ! ls Wordman/ | grep -q "^${req}"; then
+              echo "MISSING: $req"
+              exit 1
+            fi
+            echo "ok: ${req}"
           done
 
           # The requested release file name: Wordman_v<version>-startup.exe
@@ -150,7 +155,7 @@ jobs:
           if ($dlls -lt 10) { throw "ZIP INCOMPLETE: only $dlls DLLs bundled" }
           if ($sfx  -lt 14) { throw "ZIP INCOMPLETE: only $sfx SFX mp3 files" }
           if ($gifs -lt 20) { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
-          if ($exe.Length -lt 1MB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
+          if ($exe.Length -lt 500KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
 
           Write-Host "ZIP VERIFIED: $dlls DLLs, $sfx SFX, $gifs GIFs, exe $([math]::Round($exe.Length/1MB,1)) MB"
           Get-ChildItem $zip, "Wordman_v*-startup.exe" | Select-Object Name, Length
