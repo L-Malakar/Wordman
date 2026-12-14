@@ -73,6 +73,7 @@ jobs:
                    Wordman/main/assets/TxT/PressStart2P-Regular.ttf \
                    Wordman/main/assets/TxT/name/crackman.ttf \
                    Wordman/main/assets/graphic/game/logo.png \
+                   Wordman/main/assets/graphic/game/map.png \
                    Wordman/main/assets/graphic/game/map/map_full_.png \
                    Wordman/main/assets/audio/SFX/game_start.mp3; do
             if [ ! -f "$f" ]; then
@@ -153,6 +154,7 @@ jobs:
             "main\assets\graphic\game\logo.png",
             "main\assets\graphic\game\app.ico",
             "main\assets\graphic\game\Pac-man\Pac Man.png",
+            "main\assets\graphic\game\map.png",
             "main\assets\graphic\game\map\map_full_.png",
             "main\assets\graphic\game\map\food.png",
             "main\assets\graphic\game\map\power_up.png"
@@ -166,6 +168,16 @@ jobs:
           foreach ($s in "cherry","strawberry","orange","apple","melon","galaxian","bell","key") {
             if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\pickups\$s.svg"))) { throw "ZIP INCOMPLETE: missing pickup $s.svg" }
           }
+
+          # ---- nothing may be lost between the repository and the package ----
+          $srcRoot = (Resolve-Path "main").Path
+          $srcFiles = Get-ChildItem "main" -Recurse -File | ForEach-Object { $_.FullName.Substring($srcRoot.Length + 1) } | Sort-Object
+          $zipMain = Join-Path $root "main"
+          $zipFiles = Get-ChildItem $zipMain -Recurse -File | ForEach-Object { $_.FullName.Substring($zipMain.Length + 1) } | Sort-Object
+          $lost = Compare-Object $srcFiles $zipFiles | Where-Object SideIndicator -eq '<=' | Select-Object -ExpandProperty InputObject
+          if ($lost) { throw "ZIP INCOMPLETE: files lost from main/: $($lost -join ', ')" }
+          if ($srcFiles.Count -ne $zipFiles.Count) { throw "ZIP INCOMPLETE: package main/ has $($zipFiles.Count) files, repository has $($srcFiles.Count)" }
+          Write-Host "main/ tree complete: $($srcFiles.Count) files match the repository"
 
           $dlls = (Get-ChildItem $root -Filter *.dll).Count
           $sfx  = (Get-ChildItem (Join-Path $root "main\assets\audio\SFX") -Filter *.mp3).Count
