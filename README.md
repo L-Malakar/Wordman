@@ -43,10 +43,6 @@ The game with mixer of word finding genre!
     <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-windows-x64.zip">Download</a></td>
   </tr>
   <tr>
-    <td align="left"><b>Word-Man (v0.1.1)</b> exe only (for updating an existing install — see the note below): (<code>Wordman_v0.1.1-startup.exe</code>)</td>
-    <td align="right"><a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.1/Wordman_v0.1.1-startup.exe">Download</a></td>
-  </tr>
-  <tr>
     <td align="left"><b>Source Code</b>: (<a href="https://github.com/L-Malakar/Wordman"><code>Wordman-main.zip</code></a>)</td>
     <td align="right"><a href="https://github.com/L-Malakar/Wordman/archive/refs/heads/main.zip">Download</a></td>
   </tr>
@@ -60,11 +56,11 @@ The game with mixer of word finding genre!
   </tr>
 </table>
 
-> ⚠️ **Download the full zip — the `startup.exe` alone will not run.** The
-> exe needs the DLLs and the `main/` folder that ship inside the zip next to
-> it. Unzip the package, open the `Wordman` folder and run `Wordman.exe` — no
-> installation needed. Your saves (high scores, volume, fullscreen) are kept
-> in `main/Data/User_data/`.
+> ✅ **There is exactly one download: the full zip.** It contains `Wordman.exe`,
+> every runtime DLL and the whole `main/` data folder — nothing else needed.
+> Unzip it, open the `Wordman` folder and run `Wordman.exe` from **inside that
+> folder** (not from inside the zip preview). Your saves (high scores, volume,
+> fullscreen) are kept in `main/Data/User_data/`.
 
 # Build from source (`Windows`)
 
@@ -84,8 +80,8 @@ Word-Man is written in **C++17 with SFML 3** and builds with **MSYS2 (UCRT64) + 
 CI does the same thing in the cloud: the
 [Windows Build workflow](https://github.com/L-Malakar/Wordman/blob/main/.github/workflows/windows-build.yml)
 builds the exe on every push, resolves **every runtime DLL** the game needs,
-verifies the finished package file by file, and attaches `Wordman_v*-startup.exe`
-plus a full zip to the release when you push a version tag (for example `0.1.1`).
+verifies the finished package file by file, and attaches the full zip to the
+release when you push a version tag (for example `0.1.1`).
 
 ## Ghost AI
 | Ghost  | Chase behavior                                   | Scatter corner |
