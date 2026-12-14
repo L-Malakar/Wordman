@@ -1,0 +1,174 @@
+# Builds Word-Man for Windows (same flags as build.bat) and attaches the exe
+# to a GitHub Release when you push a version tag (for example: 0.1.1 —
+# the tag does not need a "v" prefix, but one is accepted too).
+# Every push to main also produces the exe as a downloadable workflow artifact.
+
+name: Windows Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*', '0.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 (UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-sfml
+            mingw-w64-ucrt-x86_64-binutils
+
+      - name: Build Wordman.exe
+        shell: msys2 {0}
+        run: |
+          set -e
+          mkdir -p Wordman
+
+          # Version from version.h (used for the artifact file names)
+          VER=$(sed -n 's/.*WORDMAN_VERSION "\([^"]*\)".*/\1/p' core/lib/header/version.h)
+          echo "Building Wordman v$VER"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+          # Embed the exe icon, exactly like build.bat does
+          printf '1 ICON "main/assets/graphic/game/app.ico"\n' > Wordman/app.rc
+          windres -O coff -i Wordman/app.rc -o Wordman/app_res.o
+
+          # Compile: same std, flags, defines, includes and libraries as build.bat
+          g++ -std=c++17 -Wall -Wextra -O2 -DPACMAN_BUILD -mwindows \
+            -I core/lib/header -I core/src -I core/src/engine \
+            core/src/engine/PacmanMain.cpp \
+            core/lib/cpp/*.cpp \
+            core/lib/cpp/enemy/*.cpp \
+            Wordman/app_res.o \
+            -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system \
+            -o Wordman/Wordman.exe
+
+      - name: Bundle assets, Data and ALL runtime DLLs
+        shell: msys2 {0}
+        run: |
+          set -e
+          cp -r main/assets Wordman/
+          cp -r main/Data Wordman/
+
+          # 1) The DLL set build.bat copies after a local build (known good start)
+          for p in "*sfml*.dll" "libgcc_s_seh-1.dll" "libstdc++-6.dll" \
+                   "libwinpthread-1.dll" "*openal*.dll" "libFLAC*.dll" \
+                   "libvorbis*.dll" "libogg*.dll" "libfreetype*.dll"; do
+            cp -u /ucrt64/bin/$p Wordman/ 2>/dev/null || echo "optional: $p not found"
+          done
+
+          # 2) Collect EVERY DLL the exe and the DLLs themselves import (fixpoint).
+          #    This catches freetype's own dependencies (libpng, zlib, brotli, ...)
+          #    and anything else, so the game can never start with files missing.
+          round=0
+          while [ $round -lt 6 ]; do
+            round=$((round+1))
+            find Wordman -maxdepth 1 \( -name '*.exe' -o -name '*.dll' \) -print0 \
+              | xargs -0 -n1 ldd 2>/dev/null \
+              | awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u > /tmp/deps.txt
+            copied=0
+            while IFS= read -r dll; do
+              base=$(basename "$dll")
+              if [ ! -f "Wordman/$base" ]; then
+                cp "$dll" Wordman/
+                echo "added missing dependency: $base"
+                copied=1
+              fi
+            done < /tmp/deps.txt
+            [ $copied -eq 0 ] && break
+          done
+
+          echo "--- DLLs bundled: ---"
+          ls -1 Wordman/*.dll
+          echo "--- required DLLs present? ---"
+          for req in sfml-graphics sfml-window sfml-audio sfml-system libstdc++-6 libgcc_s_seh-1 libwinpthread-1; do
+            found=$(ls Wordman/${req}*.dll 2>/dev/null | head -1)
+            if [ -z "$found" ]; then echo "MISSING: $req"; exit 1; fi
+            echo "ok: $found"
+          done
+
+          # The requested release file name: Wordman_v<version>-startup.exe
+          cp Wordman/Wordman.exe "Wordman_v${VER}-startup.exe"
+
+      - name: Package the full zip and VERIFY it
+        shell: pwsh
+        run: |
+          # keep temporary icon files out of the distributed package
+          Remove-Item Wordman/app.rc, Wordman/app_res.o -ErrorAction SilentlyContinue
+
+          # The zip extracts into a Wordman/ folder: unzip, open it, run Wordman.exe
+          $zip = "Wordman_v$env:VER-windows-x64.zip"
+          Compress-Archive -Path Wordman -DestinationPath $zip -Force
+
+          # ---- verification: unzip and check every required file ----
+          $tmp = Join-Path $env:RUNNER_TEMP "zipcheck"
+          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+          Expand-Archive -Path $zip -DestinationPath $tmp -Force
+          $root = Join-Path $tmp "Wordman"
+
+          $need = @(
+            "Wordman.exe",
+            "main\Data\word.txt",
+            "main\assets\TxT\PressStart2P-Regular.ttf",
+            "main\assets\TxT\name\crackman.ttf",
+            "main\assets\TxT\name\crackman front.ttf",
+            "main\assets\TxT\name\crackman back.ttf",
+            "main\assets\graphic\game\logo.png",
+            "main\assets\graphic\game\app.ico",
+            "main\assets\graphic\game\Pac-man\Pac Man.png",
+            "main\assets\graphic\game\map\map_full_.png",
+            "main\assets\graphic\game\map\food.png",
+            "main\assets\graphic\game\map\power_up.png"
+          )
+          foreach ($n in $need) {
+            if (-not (Test-Path (Join-Path $root $n))) { throw "ZIP INCOMPLETE: missing $n" }
+          }
+          foreach ($g in "Blinky","Pinky","Inky","Clyde") {
+            if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\$g"))) { throw "ZIP INCOMPLETE: missing ghost folder $g" }
+          }
+          foreach ($s in "cherry","strawberry","orange","apple","melon","galaxian","bell","key") {
+            if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\pickups\$s.svg"))) { throw "ZIP INCOMPLETE: missing pickup $s.svg" }
+          }
+
+          $dlls = (Get-ChildItem $root -Filter *.dll).Count
+          $sfx  = (Get-ChildItem (Join-Path $root "main\assets\audio\SFX") -Filter *.mp3).Count
+          $gifs = (Get-ChildItem (Join-Path $root "main\assets\graphic\game") -Recurse -Filter *.gif).Count
+          $exe  = Get-Item (Join-Path $root "Wordman.exe")
+          if ($dlls -lt 10) { throw "ZIP INCOMPLETE: only $dlls DLLs bundled" }
+          if ($sfx  -lt 14) { throw "ZIP INCOMPLETE: only $sfx SFX mp3 files" }
+          if ($gifs -lt 20) { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
+          if ($exe.Length -lt 1MB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
+
+          Write-Host "ZIP VERIFIED: $dlls DLLs, $sfx SFX, $gifs GIFs, exe $([math]::Round($exe.Length/1MB,1)) MB"
+          Get-ChildItem $zip, "Wordman_v*-startup.exe" | Select-Object Name, Length
+
+      - name: Upload build artifacts (every run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wordman-Windows
+          path: |
+            Wordman_v*-startup.exe
+            Wordman_v*-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Attach files to the GitHub Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Wordman_v*-startup.exe
+            Wordman_v*-windows-x64.zip
+          generate_release_notes: true
