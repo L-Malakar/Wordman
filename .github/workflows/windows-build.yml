@@ -1,7 +1,7 @@
 # Builds Word-Man for Windows (same flags as build.bat) and attaches the exe
 # to a GitHub Release when you push a version tag (for example: 0.1.1 —
 # the tag does not need a "v" prefix, but one is accepted too).
-# Every push to main also produces the zip and the update-only startup exe
+# Every push to main also produces the zip and the Windows installer
 # as downloadable workflow artifacts.
 
 name: Windows Build
@@ -126,27 +126,7 @@ jobs:
             echo "ok: ${req}"
           done
 
-          # Self-installing startup exe: same sources and flags, plus the
-          # whole package payload (main/ + every DLL, NOT Wordman.exe) as
-          # RCDATA resource 2. On a bare first start it unpacks next to
-          # itself and runs; an existing install skips the unpack.
-          powershell.exe -NoProfile -Command \
-            "Compress-Archive -Path Wordman/main,Wordman/*.dll -DestinationPath payload.zip -Force"
-          ls -l payload.zip
-          printf '2 RCDATA payload.zip\n' > payload.rc
-          windres -O coff -i payload.rc -o payload_res.o
-          g++ -std=c++17 -Wall -Wextra -O2 -DPACMAN_BUILD -mwindows \
-            -DWORDMAN_EMBEDDED_PAYLOAD \
-            -I core/lib/header -I core/src -I core/src/engine \
-            core/src/engine/PacmanMain.cpp \
-            core/lib/cpp/*.cpp \
-            core/lib/cpp/enemy/*.cpp \
-            Wordman/app_res.o payload_res.o \
-            -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-system \
-            -o "Wordman_v${VER}-startup.exe"
-          rm -f payload.rc payload_res.o payload.zip
-
-      - name: Package the full zip and VERIFY it
+      - name: Package the full zip, build the installer and VERIFY both
         shell: pwsh
         run: |
           # keep temporary icon files out of the distributed package
@@ -206,21 +186,30 @@ jobs:
           if ($gifs -lt 20) { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
           if ($exe.Length -lt 500KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
 
-          # ---- the startup exe must be the self-installing build ----
-          $startup = Get-ChildItem "Wordman_v*-startup.exe" -ErrorAction SilentlyContinue
-          if (-not $startup) { throw "STARTUP EXE missing - the Bundle step did not build it" }
-          if ($startup.Length -le $exe.Length) { throw "STARTUP EXE is not the self-installing build (no payload embedded)" }
-          Write-Host "startup exe: $([math]::Round($startup.Length/1MB,1)) MB - self-installing (payload embedded)"
+          # ---- build the Windows installer from the exact staged package ----
+          # Inno Setup is preinstalled on GitHub's Windows runners; the
+          # Chocolatey fallback keeps the step working if that ever changes.
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            Write-Host "ISCC not found - installing Inno Setup via Chocolatey"
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc installer\wordman.iss
+          $setup = Get-ChildItem "Wordman_v*-setup.exe" -ErrorAction SilentlyContinue
+          if (-not $setup) { throw "SETUP EXE missing - the installer compile failed" }
+          if ($setup.Length -lt 1MB) { throw "SETUP EXE looks empty: only $($setup.Length) bytes" }
+          Write-Host "installer: $([math]::Round($setup.Length/1MB,1)) MB - standard wizard with folder + shortcut options"
 
           Write-Host "ZIP VERIFIED: $dlls DLLs, $sfx SFX, $gifs GIFs, exe $([math]::Round($exe.Length/1MB,1)) MB"
-          Get-ChildItem $zip, "Wordman_v*-startup.exe" | Select-Object Name, Length
+          Get-ChildItem $zip, "Wordman_v*-setup.exe" | Select-Object Name, Length
 
       - name: Upload build artifacts (every run)
         uses: actions/upload-artifact@v4
         with:
           name: Wordman-Windows
           path: |
-            Wordman_v*-startup.exe
+            Wordman_v*-setup.exe
             Wordman_v*-windows-x64.zip
           if-no-files-found: error
 
@@ -229,6 +218,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            Wordman_v*-startup.exe
+            Wordman_v*-setup.exe
             Wordman_v*-windows-x64.zip
           generate_release_notes: true
