@@ -17,6 +17,13 @@ Fix release for the first CI-built Windows package.
   SFML, OpenAL, freetype and their own dependencies (libpng, zlib, brotli,
   …) — until nothing is left, and it fails the build if a core DLL is
   missing.
+- **The package now has the folder layout the exe expects.** The 0.1.0 zip
+  copied the assets one level too high (`Wordman/assets/…` instead of
+  `Wordman/main/assets/…`), so even the full zip started with the error popup
+  listing many missing files. The exe loads `main/…` relative to its own
+  folder, so CI now copies the whole `main/` tree next to `Wordman.exe`,
+  checks the copied files immediately, and verifies the extracted zip against
+  the exact paths the game loads (word list, fonts, graphics, SFX, GIFs).
 - **Incomplete packages can no longer be published.** The workflow now
   extracts the finished zip inside CI and verifies the exe, every DLL, the
   word list, the fonts, all ghost folders, all 8 fruit SVGs, the map
