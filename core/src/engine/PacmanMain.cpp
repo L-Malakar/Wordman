@@ -66,6 +66,19 @@ static int gameMain();
 
 int main()
 {
+#ifdef _WIN32
+    {   // Work from THIS exe's folder, no matter how the game was started:
+        // double click, a shortcut with a different "Start in", a terminal.
+        // Without this, an exe launched from elsewhere sees no assets at all.
+        wchar_t exePath[MAX_PATH];
+        if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) > 0) {
+            std::wstring dir(exePath);
+            const size_t cut = dir.find_last_of(L"\\/");
+            if (cut != std::wstring::npos && cut > 0)
+                SetCurrentDirectoryW(dir.substr(0, cut).c_str());
+        }
+    }
+#endif
     // Everything the game prints to std::cerr goes into error.log (the console is hidden)
     std::ofstream errorLog("error.log");
     std::streambuf* oldBuf = std::cerr.rdbuf(errorLog.rdbuf());
@@ -114,6 +127,14 @@ static int gameMain()
                 ++missing;
             }
         };
+        // If the whole data folder is absent, the usual cause is running the
+        // exe without the folder that came with it (for example straight out
+        // of the zip preview). Say that before listing every single file.
+        if (!fs::exists("main/Data/word.txt"))
+            std::cerr << "[Check] The game data folder 'main/' is not next to Wordman.exe.\n"
+                         "[Check] Fix: extract the release zip, open the 'Wordman' folder inside it\n"
+                         "[Check] and run Wordman.exe from there - not from inside the zip.\n";
+
         const std::string gfx = "main/assets/graphic/game/";
         check("main/Data/word.txt");
         check("main/assets/TxT/PressStart2P-Regular.ttf");
