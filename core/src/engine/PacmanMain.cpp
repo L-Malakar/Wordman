@@ -102,6 +102,42 @@ int main()
 
 static int gameMain()
 {
+    {   // preflight: report EVERY missing game file by name, so the error popup
+        // shows the complete list instead of stopping at the first failed load.
+        // (Loaders like the logo load silently, and Map::load returns on its
+        //  first failure - without this pass, one line was all you ever got.)
+        namespace fs = std::filesystem;
+        int missing = 0;
+        auto check = [&](const fs::path& p) {
+            if (!fs::exists(p)) {
+                std::cerr << "[Check] Missing: " << p.string() << "\n";
+                ++missing;
+            }
+        };
+        const std::string gfx = "main/assets/graphic/game/";
+        check("main/Data/word.txt");
+        check("main/assets/TxT/PressStart2P-Regular.ttf");
+        for (const char* f : {"crackman.ttf", "crackman front.ttf", "crackman back.ttf"})
+            check(std::string("main/assets/TxT/name/") + f);
+        for (const char* f : {"logo.png", "map.png"})
+            check(gfx + f);
+        for (const char* f : {"map/map_full_.png", "map/food.png", "map/power_up.png"})
+            check(gfx + f);
+        for (const char* f : {"cherry", "strawberry", "orange", "apple", "melon", "galaxian", "key"})
+            check(gfx + "pickups/" + f + ".svg");
+        for (const char* g : {"Blinky", "Pinky", "Inky", "Clyde"})
+            for (const char* d : {"Up", "Down", "Left", "Right"})
+                check(gfx + g + "/" + g + " (" + d + ").gif");   // Windows folds case, so "(RIght)" matches too
+        for (const char* d : {"Up", "Down", "Left", "Right"})
+            check(gfx + "Pac-man/Pac-Man (" + d + ").gif");
+        for (const char* f : {"dot_1", "dot_2", "eat_ghost", "extra_life", "eyes", "fruit",
+                              "game_start", "death", "pause", "pause_beat", "power_up",
+                              "siren_1", "siren_2", "siren_3"})
+            check(std::string("main/assets/audio/SFX/") + f + ".mp3");
+        if (missing > 0)
+            std::cerr << "[Check] " << missing << " game file(s) missing - the list above shows every one\n";
+    }
+
     {   // user data folder; copy saves from the old place on the first run
         namespace fs = std::filesystem;
         std::error_code ec;
