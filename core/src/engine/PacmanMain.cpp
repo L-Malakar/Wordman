@@ -314,6 +314,7 @@ static int gameMain()
     slot.setTransform(gameMap.getPosition(), gameMap.getScale());
     bool showWordSlot = false;
     bool showQuitConfirm = false;
+    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores
     bool showSettings = false;
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen        // the settings screen (home page) is showing
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
@@ -408,7 +409,7 @@ static int gameMain()
 
     auto changeVolume = [&](float delta) {
         audio.changeVolume(delta);
-        volumeToast = 1.5f;
+        if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume on its own slider
         if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
         refreshSettings();
     };
@@ -447,9 +448,25 @@ static int gameMain()
                 slot.start(wordLength(1));          // level 1: 5 letters
                 Menus::buildWordSlot(slotPanel, false, 0);
                 break;
-            case Menus::BtnRetry:  wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame(); break;
+            case Menus::BtnRetry:
+                if (paused) {                          // restart loses the running progress: ask first
+                    showQuitConfirm = true;
+                    confirmWhat = 1;
+                    Menus::buildConfirm(quitPanel, "RESTART THE", "GAME?");
+                } else {                               // game-over screen: the run is over, restart at once
+                    wantSpin = wordModeActive; wordRoundNeeded = true; startNewGame();
+                }
+                break;
             case Menus::BtnNext:   nextLevelRequested = true; break;
-            case Menus::BtnMenu:   showModeSelect = false; modeComingSoon = false; goToMenu(); break;
+            case Menus::BtnMenu:
+                if (paused) {                          // leaving a running game: ask first
+                    showQuitConfirm = true;
+                    confirmWhat = 2;
+                    Menus::buildConfirm(quitPanel, "BACK TO THE", "MENU?");
+                } else {                               // game over / word found screens: nothing to lose
+                    showModeSelect = false; modeComingSoon = false; goToMenu();
+                }
+                break;
             case Menus::BtnSettings:
                 showSettings = true;
                 scoresCleared = false;
@@ -457,23 +474,42 @@ static int gameMain()
                 break;
             case Menus::BtnQuit:
                 showQuitConfirm = true;                // ask first
-                Menus::buildQuitConfirm(quitPanel);
+                confirmWhat = 0;
+                Menus::buildConfirm(quitPanel, "DO YOU WANT", "TO EXIT?");
                 break;
             case Menus::BtnFullscreen:
                 setFullscreen(!fullscreen);
                 autoFullscreen = fullscreen;               // remembered for the next launch
                 refreshSettings();
                 break;
-            case Menus::BtnResetScores: {
-                std::error_code ec;
-                std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
-                std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
-                hud.setHighScore(0);
-                scoresCleared = true;
-                refreshSettings();
+            case Menus::BtnResetScores:
+                showQuitConfirm = true;                // ask first: high scores cannot come back
+                confirmWhat = 3;
+                Menus::buildConfirm(quitPanel, "RESET ALL", "SCORES?");
                 break;
-            }
-            case Menus::BtnQuitYes:    window.close(); break;
+            case Menus::BtnQuitYes:
+                showQuitConfirm = false;
+                if (confirmWhat == 1) {                // confirmed: restart the run from level 1
+                    setPausedState(false);
+                    wantSpin = wordModeActive;
+                    wordRoundNeeded = true;
+                    startNewGame();
+                } else if (confirmWhat == 2) {         // confirmed: back to the title menu
+                    setPausedState(false);
+                    showModeSelect = false;
+                    modeComingSoon = false;
+                    goToMenu();
+                } else if (confirmWhat == 3) {         // confirmed: wipe both high scores
+                    std::error_code ec;
+                    std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
+                    std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
+                    hud.setHighScore(0);
+                    scoresCleared = true;
+                    refreshSettings();
+                } else {
+                    window.close();
+                }
+                break;
             case Menus::BtnQuitCancel: showQuitConfirm = false; break;
             case Menus::BtnInfo:   showInfo = true;  break;
             case Menus::BtnAbout:  showAbout = true; break;
@@ -640,7 +676,7 @@ static int gameMain()
                 if (key->code == sf::Keyboard::Key::F11 ||
                     (key->code == sf::Keyboard::Key::Enter && key->alt))
                     { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings(); }
-                if (key->code == sf::Keyboard::Key::P && gameState == GameState::Playing) {
+                if (key->code == sf::Keyboard::Key::P && gameState == GameState::Playing && !showQuitConfirm) {
                     paused = !paused;
                     audio.setPaused(paused);
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
@@ -648,7 +684,7 @@ static int gameMain()
                 if (key->code == sf::Keyboard::Key::M) {
                     audio.toggleMute();
                     refreshSettings();
-                    volumeToast = 1.5f;
+                    if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume itself
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 }
                 if (key->code == sf::Keyboard::Key::Hyphen || key->code == sf::Keyboard::Key::Subtract) changeVolume(-5.f);
@@ -665,13 +701,19 @@ static int gameMain()
                     showModeSelect = true;
                     Menus::buildModeSelect(modePanel, false);
                 }
-                if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) showQuitConfirm = false;   // Esc = cancel
-                if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
-                if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
-                if (key->code == sf::Keyboard::Key::Escape && showAbout) showAbout = false;
-                if (key->code == sf::Keyboard::Key::Escape) {
-                    if (paused) setPausedState(false);
-                    else if (gameState == GameState::Playing) setPausedState(true);
+                {
+                    bool escConsumed = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) {
+                        showQuitConfirm = false;       // Esc = cancel the confirm (do not also unpause)
+                        escConsumed = true;
+                    }
+                    if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showAbout) showAbout = false;
+                    if (key->code == sf::Keyboard::Key::Escape && !escConsumed) {
+                        if (paused) setPausedState(false);
+                        else if (gameState == GameState::Playing) setPausedState(true);
+                    }
                 }
                 if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed && !showQuitConfirm) {     // Enter = the main button
                     if (paused) setPausedState(false);
@@ -683,7 +725,7 @@ static int gameMain()
             if (const auto* jb = event->getIf<sf::Event::JoystickButtonPressed>()) {
                 if (jb->button == 0)      menuConfirm();                          // A
                 else if (jb->button == 1) menuBack();                             // B
-                else if (jb->button == 7) {                                       // Start: pause / resume
+                else if (jb->button == 7 && !showQuitConfirm) {                   // Start: pause / resume
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::Playing) setPausedState(true);
                 }
@@ -970,7 +1012,7 @@ static int gameMain()
         // it shows again for a moment whenever the mouse moves
         {
             const bool menuUp = showQuitConfirm || showSettings || paused || showInfo ||
-                                showModeSelect || showWordSlot ||
+                                showAbout || showModeSelect || showWordSlot ||
                                 gameState == GameState::Title || gameState == GameState::DeathScreen ||
                                 gameState == GameState::WordSpin ||
                                 (gameState == GameState::LevelClear && passVisible);
@@ -1045,7 +1087,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showWordSlot && !showQuitConfirm && !showSettings &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -1081,8 +1123,9 @@ static int gameMain()
                 else if (showModeSelect) modePanel.draw(window);
                 else if (showSettings) settingsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
+                else if (showAbout) aboutPanel.draw(window);
                 else          titlePanel.draw(window);
-                if (volumeToast > 0.f)
+                if (volumeToast > 0.f && !showSettings)   // the settings screen shows the volume on its own slider
                     hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted());
                 hud.setLives(0);                      // no life icons on the home page
                 if (showQuitConfirm) quitPanel.draw(window);
@@ -1109,7 +1152,7 @@ static int gameMain()
         else if (gameState == GameState::LevelClear && passVisible) passPanel.draw(window);
         if (showQuitConfirm) quitPanel.draw(window);
         if (wordModeActive) wordMode.drawWordBar(window);
-        if (volumeToast > 0.f && !paused)
+        if (volumeToast > 0.f && !paused && !showSettings)
             hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted());
         hud.draw(window);
         window.display();
