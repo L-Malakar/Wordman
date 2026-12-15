@@ -14,9 +14,10 @@ const sf::Vector2f kBtn(104.f, 16.f);
 
 void Menus::buildTitle(Panel& p) {
     p.clear();
-    p.addButton(BtnPlay, "PLAY", {40.f, 256.f}, {56.f, 14.f});
-    p.addButton(BtnInfo, "INFO", {112.f, 256.f}, {56.f, 14.f});
-    p.addButton(BtnQuit, "QUIT", {184.f, 256.f}, {56.f, 14.f});
+    p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f});
+    p.addButton(BtnInfo,  "INFO",  {84.f, 256.f},  {52.f, 14.f});
+    p.addButton(BtnAbout, "ABOUT", {140.f, 256.f}, {52.f, 14.f});
+    p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f});
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
 }
 
@@ -172,4 +173,23 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 176.f}, wide);
 
     p.addButton(BtnBack, "BACK", {112.f, 208.f}, {64.f, 14.f});
+}
+
+void Menus::buildAbout(Panel& p) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("ABOUT", {112.f, 20.f}, kYellow, 16.f);
+    p.addText(std::string("WORD-MAN  V") + WORDMAN_VERSION, {112.f, 42.f}, kYellow);
+    p.addText("FAN-MADE PAC-MAN STYLE", {112.f, 56.f}, kWhite);
+    p.addText("WORD FINDING GAME",     {112.f, 68.f}, kWhite);
+    p.addText("DEV: L-MALAKAR",        {112.f, 86.f}, kOrange);
+    p.addText("A LINK OPENS IN YOUR BROWSER", {112.f, 100.f}, kWhite, 6.f);
+
+    p.addButton(BtnAboutSrc,  "SOURCE CODE",  {112.f, 116.f}, kBtn);
+    p.addButton(BtnAboutZip,  "SOURCE ZIP",   {112.f, 138.f}, kBtn);
+    p.addButton(BtnAboutBug,  "REPORT A BUG", {112.f, 160.f}, kBtn);
+    p.addButton(BtnAboutFeat, "NEW FEATURE",  {112.f, 182.f}, kBtn);
+    p.addButton(BtnAboutDev,  "DEV PROFILE",  {112.f, 204.f}, kBtn);
+    p.addButton(BtnAboutBack, "BACK",         {112.f, 226.f}, kBtn);
 }
