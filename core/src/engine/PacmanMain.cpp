@@ -307,6 +307,7 @@ static int gameMain()
     Menus::buildTitle(titlePanel);
     Menus::buildHudButtons(hudPanel);
     Menus::buildInfo(infoPanel);
+    Menus::buildAbout(aboutPanel);   // v0.1.2 fix: the page was never built — it drew empty
 
     SlotMachine slot;
     if (!slot.load("main/assets", "main/Data/word.txt"))
