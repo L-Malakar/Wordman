@@ -40,11 +40,13 @@ void Panel::addText(const std::string& text, sf::Vector2f mapPos, sf::Color colo
     m_texts.push_back({text, mapPos, color, size, align});
 }
 
-void Panel::addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size, float textSize) {
+void Panel::addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size,
+                      float textSize, Icon icon) {
     ButtonItem b;
     b.id = id;
     b.textSize = textSize;
     b.label = label;
+    b.icon = icon;
     b.rect = sf::FloatRect({center.x - size.x / 2.f, center.y - size.y / 2.f}, size);
     m_buttons.push_back(b);
 }
@@ -132,14 +134,18 @@ void Panel::draw(sf::RenderTarget& target) {
     for (const ButtonItem& b : m_buttons) {
         drawRect(target, b.rect, (b.id == m_focusId) ? kBlue : sf::Color::Black,
                  (b.id == m_focusId) ? kYellow : kLavender, 1.f);
-        drawText(target, b.label, b.rect.position + b.rect.size / 2.f,
-                 (b.id == m_focusId) ? kYellow : sf::Color::White, b.textSize, Align::Center);
-        if (b.icon == Icon::Gear)
-            drawGear(target, b.rect.position + b.rect.size / 2.f,
-                     (b.id == m_focusId) ? kYellow : sf::Color::White);
-        else if (b.icon == Icon::Info)
-            drawInfo(target, b.rect.position + b.rect.size / 2.f,
-                     (b.id == m_focusId) ? kYellow : sf::Color::White);
+        const sf::Color ink = (b.id == m_focusId) ? kYellow : sf::Color::White;
+        if (b.icon != Icon::None) {                       // small pixel glyph on the button
+            const bool iconOnly = b.label.empty();        // icon-only buttons keep it centered
+            const sf::Vector2f c = iconOnly
+                ? b.rect.position + b.rect.size / 2.f
+                : sf::Vector2f(b.rect.position.x + 6.5f, b.rect.position.y + b.rect.size.y / 2.f);
+            drawGlyph(target, b.icon, c, ink);
+        }
+        sf::Vector2f textPos = b.rect.position + b.rect.size / 2.f;
+        if (b.icon != Icon::None && !b.label.empty())
+            textPos.x += 3.f;                             // make room for the glyph
+        drawText(target, b.label, textPos, ink, b.textSize, Align::Center);
     }
 
     if (m_slider.active) {
@@ -227,7 +233,9 @@ void Panel::drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
     t.draw(v.data(), v.size(), sf::PrimitiveType::Triangles);
 }
 
-void Panel::drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) {
+// The menu-button glyphs are 9x9 pixel-art ('X' = one map pixel), matching the
+// chunky style of the rest of the UI; returns nullptr for Icon::None
+static const char* const* glyphBitmap(Panel::Icon icon) {
     static const char* kGear[9] = {
         "...XXX...",
         ".X.XXX.X.",
@@ -239,11 +247,7 @@ void Panel::drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) 
         ".X.XXX.X.",
         "...XXX..."
     };
-    drawBitmap9(t, kGear, center, color);
-}
-
-void Panel::drawInfo(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) {
-    static const char* kInfo[9] = {                  // a little "i", like the gear
+    static const char* kInfo[9] = {                  // a little "i"
         "...XXX...",
         "...XXX...",
         ".........",
@@ -254,5 +258,206 @@ void Panel::drawInfo(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) 
         "..XXXXX..",
         "........."
     };
-    drawBitmap9(t, kInfo, center, color);
+    static const char* kPlay[9] = {                  // right-pointing triangle
+        "X........",
+        "XX.......",
+        "XXX......",
+        "XXXX.....",
+        "XXXXX....",
+        "XXXX.....",
+        "XXX......",
+        "XX.......",
+        "X........"
+    };
+    static const char* kPower[9] = {                 // the exit symbol
+        "...XXX...",
+        "...XXX...",
+        ".........",
+        ".XX...XX.",
+        "X.......X",
+        "X.......X",
+        "X.......X",
+        ".XX...XX.",
+        "..XXXXX.."
+    };
+    static const char* kRestart[9] = {               // circular arrow
+        "..XXXX...",
+        ".X....X..",
+        "X.....XXX",
+        "X....XXXX",
+        "X........",
+        "X........",
+        ".X....X..",
+        "..XXXX...",
+        "........."
+    };
+    static const char* kHome[9] = {                  // little house = menu
+        "....X....",
+        "...XXX...",
+        "..XXXXX..",
+        ".XXXXXXX.",
+        "..XXXXX..",
+        "..XX.XX..",
+        "..XX.XX..",
+        "..XX.XX..",
+        "........."
+    };
+    static const char* kBack[9] = {                  // left arrow
+        ".........",
+        "....X....",
+        "...XX....",
+        ".XXXXXXX.",
+        "...XX....",
+        "....X....",
+        ".........",
+        ".........",
+        "........."
+    };
+    static const char* kExpand[9] = {                // fullscreen corners
+        "XX.....XX",
+        "X.......X",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        ".........",
+        "X.......X",
+        "XX.....XX"
+    };
+    static const char* kTrash[9] = {                 // wipe / uninstall
+        "...XXX...",
+        ".XXXXXXX.",
+        ".........",
+        ".X.....X.",
+        ".X.....X.",
+        ".X.....X.",
+        "..X...X..",
+        "..XXXXX..",
+        "........."
+    };
+    static const char* kSound[9] = {                 // speaker with one wave
+        "..X......",
+        ".XX...X..",
+        "XXX....X.",
+        "XXX....X.",
+        "XXX....X.",
+        "XXX....X.",
+        ".XX...X..",
+        "..X......",
+        "........."
+    };
+    static const char* kPlus[9] = {                  // new feature
+        ".........",
+        "....X....",
+        "....X....",
+        "....X....",
+        ".XXXXXXX.",
+        "....X....",
+        "....X....",
+        "....X....",
+        "........."
+    };
+    static const char* kBug[9] = {                   // report a bug
+        "..X...X..",
+        "...XXX...",
+        ".XXXXXXX.",
+        "XX.XXX.XX",
+        ".XXXXXXX.",
+        "XX.XXX.XX",
+        ".XXXXXXX.",
+        "..XXXXX..",
+        "........."
+    };
+    static const char* kPerson[9] = {                // dev profile
+        "...XXX...",
+        "...XXX...",
+        ".........",
+        "..XXXXX..",
+        ".XXXXXXX.",
+        ".XXXXXXX.",
+        ".XXXXXXX.",
+        ".XXXXXXX.",
+        "........."
+    };
+    static const char* kDownload[9] = {              // arrow into a tray
+        "....X....",
+        "....X....",
+        "....X....",
+        "....X....",
+        "..XXXXX..",
+        "...XXX...",
+        "....X....",
+        "XX.....XX",
+        "XXXXXXXXX"
+    };
+    static const char* kCode[9] = {                  // angle brackets
+        ".........",
+        ".........",
+        "...X.X...",
+        "..X...X..",
+        ".X.....X.",
+        "..X...X..",
+        "...X.X...",
+        ".........",
+        "........."
+    };
+    static const char* kCheck[9] = {                 // yes
+        ".........",
+        ".........",
+        "......XX.",
+        ".....XX..",
+        "X...XX...",
+        "XX.XX....",
+        ".XXX.....",
+        "..X......",
+        "........."
+    };
+    static const char* kCross[9] = {                 // no / cancel
+        ".........",
+        ".X.....X.",
+        "..X...X..",
+        "...X.X...",
+        "....X....",
+        "...X.X...",
+        "..X...X..",
+        ".X.....X.",
+        "........."
+    };
+    static const char* kLetter[9] = {                // "A" = word finding
+        ".........",
+        "...XXX...",
+        "..X...X..",
+        "..X...X..",
+        ".XXXXXXX.",
+        ".X.....X.",
+        ".X.....X.",
+        ".X.....X.",
+        "........."
+    };
+    switch (icon) {
+        case Panel::Icon::Gear:     return kGear;
+        case Panel::Icon::Info:     return kInfo;
+        case Panel::Icon::Play:     return kPlay;
+        case Panel::Icon::Power:    return kPower;
+        case Panel::Icon::Restart:  return kRestart;
+        case Panel::Icon::Home:     return kHome;
+        case Panel::Icon::Back:     return kBack;
+        case Panel::Icon::Expand:   return kExpand;
+        case Panel::Icon::Trash:    return kTrash;
+        case Panel::Icon::Sound:    return kSound;
+        case Panel::Icon::Plus:     return kPlus;
+        case Panel::Icon::Bug:      return kBug;
+        case Panel::Icon::Person:   return kPerson;
+        case Panel::Icon::Download: return kDownload;
+        case Panel::Icon::Code:     return kCode;
+        case Panel::Icon::Check:    return kCheck;
+        case Panel::Icon::Cross:    return kCross;
+        case Panel::Icon::Letter:   return kLetter;
+        default: return nullptr;
+    }
+}
+
+void Panel::drawGlyph(sf::RenderTarget& t, Icon icon, sf::Vector2f center, sf::Color color) {
+    if (const char* const* rows = glyphBitmap(icon))
+        drawBitmap9(t, rows, center, color);
 }
