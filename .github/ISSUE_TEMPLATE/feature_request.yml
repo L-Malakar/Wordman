@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a new feature or a change for the game
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Word-Man grows from player suggestions —
+        describe yours as clearly as you can.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the game?
+      options:
+        - Classic mode (the arcade game)
+        - Word Finding mode
+        - A whole new mode or big idea
+        - Menus / interface
+        - Sound / music
+        - Installer / packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should the game do? How would a player use it?
+      placeholder: |
+        In Word Finding mode, the game could ... because right now ... .
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it good for the game?
+      description: Who benefits and when? One or two sentences are enough.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: I searched open and closed issues and did not find this idea already
+        - label: It fits a fan-made, offline Pac-Man style game

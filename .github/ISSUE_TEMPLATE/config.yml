@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: The game will not start / files are missing?
+    url: https://github.com/L-Malakar/Wordman/releases/latest
+    about: Read the release notes first — most start-up problems (running from inside the zip, a moved exe) are answered there, and error.log names every missing file.
+  - name: Question about playing or installing?
+    url: https://github.com/L-Malakar/Wordman/releases/latest
+    about: The ABOUT page inside the game (title screen) links the manual, the source and this issue tracker.
