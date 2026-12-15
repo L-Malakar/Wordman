@@ -3,9 +3,9 @@
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev, BtnUninstall };
 
-void buildTitle(Panel& p);                                   // PLAY / INFO / ABOUT / QUIT on the home page
+void buildTitle(Panel& p);                                   // PLAY / INFO / QUIT + gear & info icons
 void buildHudButtons(Panel& p);                              // the little pause button while playing
 void buildPause(Panel& p, float volume01, bool muted);
 void buildDeath(Panel& p, int score, int highScore, int level);
@@ -14,8 +14,8 @@ void buildModeSelect(Panel& p, bool comingSoon);             // Classic / Word F
 void buildWordSlot(Panel& p, bool finished, int letters);
 void buildWordSpin(Panel& p, bool finished, int letters, int level);   // in-game spin: only BACK
 void buildWordWin(Panel& p, const std::string& word, int level, int score, float seconds, int bonus);   // "WORD FOUND!" screen   // text and buttons under the slot machine
-void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false, bool scoresCleared = false);    // sound settings
-void buildConfirm(Panel& p, const char* line1, const char* line2);   // Yes/No screen (exit, restart, menu, reset scores)
+void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false, bool scoresCleared = false, bool canUninstall = false);    // sound settings (+ UNINSTALL when installed)
+void buildConfirm(Panel& p, const char* line1, const char* line2);   // Yes/No screen (exit, restart, menu, reset scores, uninstall)
 void buildInfo(Panel& p);                                    // controls and credits
 void buildAbout(Panel& p);                                   // links: source code, bugs, features, dev profile
 }
