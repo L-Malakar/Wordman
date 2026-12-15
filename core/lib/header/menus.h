@@ -3,9 +3,9 @@
 
 // What each screen looks like. The ids are what Panel::mousePressed returns.
 namespace Menus {
-enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores };
+enum Id { BtnPlay = 1, BtnQuit, BtnResume, BtnMenu, BtnMute, BtnRetry, BtnNext, BtnPause, BtnInfo, BtnBack, BtnClassic, BtnWordMode, BtnSpin, BtnPlayWord, BtnSkip, BtnQuitYes, BtnQuitCancel, BtnSettings, BtnFullscreen, BtnResetScores, BtnAbout, BtnAboutBack, BtnAboutSrc, BtnAboutZip, BtnAboutBug, BtnAboutFeat, BtnAboutDev };
 
-void buildTitle(Panel& p);                                   // PLAY / QUIT on the home page
+void buildTitle(Panel& p);                                   // PLAY / INFO / ABOUT / QUIT on the home page
 void buildHudButtons(Panel& p);                              // the little pause button while playing
 void buildPause(Panel& p, float volume01, bool muted);
 void buildDeath(Panel& p, int score, int highScore, int level);
@@ -17,4 +17,5 @@ void buildWordWin(Panel& p, const std::string& word, int level, int score, float
 void buildSettings(Panel& p, float volume01, bool muted, bool fullscreen = false, bool scoresCleared = false);    // sound settings
 void buildQuitConfirm(Panel& p);                             // "Do you want to exit?"
 void buildInfo(Panel& p);                                    // controls and credits
+void buildAbout(Panel& p);                                   // links: source code, bugs, features, dev profile
 }
