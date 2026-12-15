@@ -8,7 +8,7 @@
 class Panel {
 public:
     enum class Align { Left, Center, Right };
-    enum class Icon { None, Gear };
+    enum class Icon { None, Gear, Info };
 
     static bool loadFont(const std::string& path);      // once, shared by every panel
 
@@ -52,6 +52,9 @@ private:
                   sf::Color outline, float thickness);
     void setSliderFromMouse(sf::Vector2f mapPos);
     void drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color);
+    void drawInfo(sf::RenderTarget& t, sf::Vector2f center, sf::Color color);
+    void drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
+                     sf::Vector2f center, sf::Color color);   // both icons are 9x9 pixel glyphs
 
     std::vector<TextItem>   m_texts;
     std::vector<ButtonItem> m_buttons;
