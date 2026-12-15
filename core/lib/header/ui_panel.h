@@ -54,7 +54,7 @@ private:
                   sf::Color outline, float thickness);
     void setSliderFromMouse(sf::Vector2f mapPos);
     void drawGlyph(sf::RenderTarget& t, Icon icon, sf::Vector2f center, sf::Color color);
-    void drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
+    void drawBitmap9(sf::RenderTarget& t, const char* const* rows,
                      sf::Vector2f center, sf::Color color);   // all icons are 9x9 pixel glyphs
 
     std::vector<TextItem>   m_texts;
