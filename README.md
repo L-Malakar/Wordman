@@ -8,7 +8,7 @@ The game with mixer of word finding genre!
     <img src="main/assets/graphic/game/logo.png" alt="Word-Man logo" width="140">
   </a>
   <br>
-  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.2/Wordman_v0.1.2-windows-x64.zip">
+  <a href="https://github.com/L-Malakar/Wordman/releases/download/0.1.2/Wordman_v0.1.2-setup.exe">
     <img src="https://img.shields.io/badge/%E2%96%B6%20%20DOWNLOAD%20FOR%20WINDOWS-FFCC00?style=for-the-badge" alt="Download Word-Man for Windows" width="300">
   </a>
   <br><br>
