@@ -37,6 +37,26 @@ Bug-fix release from a full pass over the C++ code, plus two small features.
   RESTART next to RESUME and MENU; mouse, keyboard and gamepad all work.
 - **The window title shows the version** ("Word-Man v0.1.2"), in windowed
   mode and fullscreen.
+- **ABOUT page on the title screen.** The bottom row is now PLAY / INFO /
+  ABOUT / QUIT. ABOUT opens a page with SOURCE CODE, SOURCE ZIP (direct
+  download of the source code), REPORT A BUG, NEW FEATURE and DEV PROFILE —
+  each button opens the right GitHub page in the browser, BACK returns.
+- **Auto-pause when the window loses focus.** Alt-Tab or clicking another
+  window freezes the game exactly like a manual pause until the player
+  resumes it.
+
+### Changed
+
+- **The big DOWNLOAD button on the README now points at the installer**
+  (`Wordman_v0.1.2-setup.exe`) instead of the zip; the zip stays in the
+  download table below.
+- **Contributor forms.** The repository ships Bug report and Feature
+  request issue templates plus a contact config, and CONTRIBUTING.md links
+  them — anyone can report a bug or suggest a feature cleanly without
+  knowing the project's conventions.
+- **Only the current release note is kept in the repository** (`Gitmd/`).
+  Older notes live in their GitHub Releases, where people actually
+  download them.
 
 ## [0.1.1] — 2026-12-14
 
