@@ -15,10 +15,10 @@ const sf::Vector2f kBtn(104.f, 16.f);
 void Menus::buildTitle(Panel& p) {
     p.clear();
     p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f});
-    p.addButton(BtnInfo,  "INFO",  {84.f, 256.f},  {52.f, 14.f});
-    p.addButton(BtnAbout, "ABOUT", {140.f, 256.f}, {52.f, 14.f});
+    p.addButton(BtnInfo,  "INFO",  {112.f, 256.f}, {52.f, 14.f});
     p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f});
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
+    p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
 }
 
 void Menus::buildHudButtons(Panel& p) {
