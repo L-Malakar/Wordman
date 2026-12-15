@@ -204,9 +204,9 @@ void Panel::addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f s
     m_buttons.back().icon = icon;
 }
 
-// The title-screen icons are 9x9 pixel-art glyphs ('X' = one map pixel),
+// The menu-button icons are 9x9 pixel-art glyphs ('X' = one map pixel),
 // drawn as one batch of triangles in the same chunky style as the rest of the UI
-void Panel::drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
+void Panel::drawBitmap9(sf::RenderTarget& t, const char* const* rows,
                         sf::Vector2f center, sf::Color color) {
     // Corner positions are computed once, so neighbouring squares share exact edges (no gaps)
     float xs[10], ys[10];
