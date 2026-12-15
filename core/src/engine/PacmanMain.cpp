@@ -22,6 +22,7 @@
 #include "word_mode.h"
 #include <iostream>
 #include <sstream>
+#include <cstdlib>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -30,6 +31,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <shellapi.h>
 #endif
 
 // Keeps the 800x600 game world in the right proportions when the window is
@@ -60,6 +62,16 @@ static void showFatalError(const std::string& text)
     MessageBoxA(nullptr, text.c_str(), "Word-Man", MB_OK | MB_ICONERROR);
 #else
     std::cerr << text << std::endl;
+#endif
+}
+
+// Opens a link in the user's browser (the buttons on the ABOUT page).
+static void openUrl(const std::string& url)
+{
+#ifdef _WIN32
+    ShellExecuteA(nullptr, "open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+#else
+    std::system(("xdg-open \"" + url + "\" >/dev/null 2>&1 &").c_str());
 #endif
 }
 
@@ -281,6 +293,7 @@ static int gameMain()
     bool  nextLevelRequested = false;     // NEXT LEVEL was chosen
     float volumeToast = 0.f;
     bool  showInfo = false;
+    bool  showAbout = false;          // the ABOUT screen (links) is showing
     bool  showModeSelect = false;     // the SELECT MODE screen is showing
     bool  modeComingSoon = false;     // "COMING SOON!" is showing
     bool  classicRequested = false;   // CLASSIC was chosen           // the INFO screen is showing              // time left for the little volume box
@@ -288,8 +301,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     Menus::buildTitle(titlePanel);
     Menus::buildHudButtons(hudPanel);
@@ -463,6 +476,13 @@ static int gameMain()
             case Menus::BtnQuitYes:    window.close(); break;
             case Menus::BtnQuitCancel: showQuitConfirm = false; break;
             case Menus::BtnInfo:   showInfo = true;  break;
+            case Menus::BtnAbout:  showAbout = true; break;
+            case Menus::BtnAboutBack: showAbout = false; break;
+            case Menus::BtnAboutSrc:  openUrl("https://github.com/L-Malakar/Wordman"); break;
+            case Menus::BtnAboutZip:  openUrl("https://github.com/L-Malakar/Wordman/archive/refs/heads/main.zip"); break;
+            case Menus::BtnAboutBug:  openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=bug_report.yml"); break;
+            case Menus::BtnAboutFeat: openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=feature_request.yml"); break;
+            case Menus::BtnAboutDev:  openUrl("https://github.com/L-Malakar"); break;
             case Menus::BtnBack:   if (showWordSlot) {
                     showWordSlot = false;
                     showModeSelect = true;
@@ -487,6 +507,7 @@ static int gameMain()
     auto activePanel = [&]() -> Panel* {
         if (showQuitConfirm) return &quitPanel;
         if (showSettings) return &settingsPanel;
+        if (showAbout) return &aboutPanel;
         if (paused) return &pausePanel;
         switch (gameState) {
             case GameState::Title:       return showWordSlot ? &slotPanel : (showModeSelect ? &modePanel : (showInfo ? &infoPanel : &titlePanel));
@@ -523,7 +544,7 @@ static int gameMain()
         else if (gameState == GameState::Title && startLock <= 0.f) {
             if (showWordSlot) { if (slot.finished()) onButton(Menus::BtnPlayWord); }
             else if (showModeSelect) classicRequested = true;
-            else if (!showInfo && !showSettings) onButton(Menus::BtnPlay);
+            else if (!showInfo && !showSettings && !showAbout) onButton(Menus::BtnPlay);
         }
     };
 
@@ -533,6 +554,7 @@ static int gameMain()
         else if (showWordSlot)    onButton(Menus::BtnBack);
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
         else if (showInfo)        showInfo = false;
+        else if (showAbout)       showAbout = false;
         else if (paused)          setPausedState(false);
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
@@ -646,6 +668,7 @@ static int gameMain()
                 if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) showQuitConfirm = false;   // Esc = cancel
                 if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
                 if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
+                if (key->code == sf::Keyboard::Key::Escape && showAbout) showAbout = false;
                 if (key->code == sf::Keyboard::Key::Escape) {
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::Playing) setPausedState(true);
@@ -719,6 +742,12 @@ static int gameMain()
             if (const auto* resized = event->getIf<sf::Event::Resized>())
                 applyLetterbox(window, resized->size);
         }
+
+        // Auto-pause: the window lost focus (Alt-Tab, another window opened,
+        // the About page opened a link in the browser). The game freezes
+        // exactly like a manual pause until the player resumes it.
+        if (!window.hasFocus() && gameState == GameState::Playing && !paused)
+            setPausedState(true);
 
         player.handleInput();
 
