@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.2] — 2026-12-14
 
-Bug-fix release from a full pass over the C++ code, plus two small features.
+Bug-fix release from a full pass over the C++ code, plus several new features.
 
 ### Fixed
 
@@ -29,6 +29,10 @@ Bug-fix release from a full pass over the C++ code, plus two small features.
   letter with a score under 50 showed "-50" while the game actually took
   less. The popup now shows the real amount (and nothing is shown at a
   score of 0).
+- **The ABOUT page never appeared.** The button existed on the title
+  screen, but the page itself was not part of the drawing code, so
+  clicking ABOUT left the title screen untouched. The page now renders
+  like the INFO page and every link on it works.
 
 ### Added
 
@@ -44,6 +48,11 @@ Bug-fix release from a full pass over the C++ code, plus two small features.
 - **Auto-pause when the window loses focus.** Alt-Tab or clicking another
   window freezes the game exactly like a manual pause until the player
   resumes it.
+- **Yes/No confirmation for destructive buttons.** RESET SCORES, RESTART
+  and MENU (while a game is running) now open an "are you sure?" screen —
+  CANCEL is highlighted first, Esc/gamepad-B cancels — so a stray click can
+  no longer wipe the high scores or abandon a running game. After a game is
+  already over, RESTART and MENU stay one-click, since nothing is lost.
 
 ### Changed
 
@@ -57,6 +66,11 @@ Bug-fix release from a full pass over the C++ code, plus two small features.
 - **Only the current release note is kept in the repository** (`Gitmd/`).
   Older notes live in their GitHub Releases, where people actually
   download them.
+- **No volume bar on the settings screen.** Scrolling the wheel or pressing
+  the volume keys there now just moves the slider that is already on
+  screen, instead of also flashing the HUD volume indicator — the same
+  behavior as the pause menu. While a Yes/No confirm is open, Esc only
+  cancels the dialog; it no longer also unpauses the game.
 
 ## [0.1.1] — 2026-12-14
 
