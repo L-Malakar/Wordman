@@ -315,11 +315,16 @@ static int gameMain()
     slot.setTransform(gameMap.getPosition(), gameMap.getScale());
     bool showWordSlot = false;
     bool showQuitConfirm = false;
-    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores
+    int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall
     bool showSettings = false;
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen        // the settings screen (home page) is showing
+#ifdef _WIN32
+    const bool canUninstall = std::filesystem::exists(exeFolder() + L"\\unins000.exe");   // installed via the setup exe?
+#else
+    const bool canUninstall = false;
+#endif
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
-        if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared);
+        if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
     };     // the "Do you want to exit?" screen is showing
 
     WordMode wordMode;
@@ -471,7 +476,7 @@ static int gameMain()
             case Menus::BtnSettings:
                 showSettings = true;
                 scoresCleared = false;
-                Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared);
+                Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
                 break;
             case Menus::BtnQuit:
                 showQuitConfirm = true;                // ask first
@@ -487,6 +492,11 @@ static int gameMain()
                 showQuitConfirm = true;                // ask first: high scores cannot come back
                 confirmWhat = 3;
                 Menus::buildConfirm(quitPanel, "RESET ALL", "SCORES?");
+                break;
+            case Menus::BtnUninstall:
+                showQuitConfirm = true;                // ask first: the game would remove itself
+                confirmWhat = 4;
+                Menus::buildConfirm(quitPanel, "UNINSTALL", "WORD-MAN?");
                 break;
             case Menus::BtnQuitYes:
                 showQuitConfirm = false;
@@ -507,6 +517,12 @@ static int gameMain()
                     hud.setHighScore(0);
                     scoresCleared = true;
                     refreshSettings();
+                } else if (confirmWhat == 4) {         // confirmed: run the installer's uninstaller and exit
+#ifdef _WIN32
+                    ShellExecuteW(nullptr, L"open", (exeFolder() + L"\\unins000.exe").c_str(),
+                                  L"/SILENT", nullptr, SW_SHOWNORMAL);
+#endif
+                    window.close();
                 } else {
                     window.close();
                 }
@@ -641,8 +657,8 @@ static int gameMain()
             if (event->is<sf::Event::MouseMoved>() || event->is<sf::Event::MouseButtonPressed>())
                 mouseIdle = 0.f;
 
-            if (event->is<sf::Event::Closed>())
-                window.close();
+            if (event->is<sf::Event::Closed>())               // the window X = the QUIT button (asks first)
+                onButton(Menus::BtnQuit);
 
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
                 if (gameState == GameState::WordSpin &&
