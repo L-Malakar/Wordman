@@ -9,11 +9,14 @@ By participating in this project you agree to follow the
 
 ## 1. Ways to contribute
 
-- **Bug reports** — something crashes or looks wrong? Open an issue and fill in
-  what happened, what you expected, your Windows version, and attach
-  `error.log` from the game folder if one was created.
-- **Feature ideas** — open an issue with the `enhancement` label and describe
-  the feature and why it would make the game better.
+- **Bug reports** — something crashes or looks wrong? Open
+  [a bug report](https://github.com/L-Malakar/Wordman/issues/new?template=bug_report.yml)
+  and fill in the form: game version, where it happened, what happened and the
+  exact steps — plus `error.log` from the game folder if one was created.
+- **Feature ideas** — open
+  [a feature request](https://github.com/L-Malakar/Wordman/issues/new?template=feature_request.yml)
+  and describe the feature, how a player would use it, and why it would make
+  the game better.
 - **Code** — pick an open issue or improve something you care about, then send
   a pull request (see the rules below).
 - **Words** — `main/Data/word.txt` holds the word list (5–10 letters, sorted by
