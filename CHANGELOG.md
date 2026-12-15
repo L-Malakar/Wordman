@@ -49,11 +49,26 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
 - **Auto-pause when the window loses focus.** Alt-Tab or clicking another
   window freezes the game exactly like a manual pause until the player
   resumes it.
-- **Yes/No confirmation for destructive buttons.** RESET SCORES, RESTART
-  and MENU (while a game is running) now open an "are you sure?" screen —
-  CANCEL is highlighted first, Esc/gamepad-B cancels — so a stray click can
-  no longer wipe the high scores or abandon a running game. After a game is
-  already over, RESTART and MENU stay one-click, since nothing is lost.
+- **Yes/No confirmation for destructive buttons.** RESET SCORES, RESTART,
+  MENU (while a game is running), UNINSTALL and the window close button
+  now open an "are you sure?" screen — CANCEL is highlighted first,
+  Esc/gamepad-B cancels — so a stray click can no longer wipe the high
+  scores or abandon a running game. After a game is already over, RESTART
+  and MENU stay one-click, since nothing is lost.
+- **UNINSTALL in the settings screen — but only when it makes sense.** If
+  the game was set up with the installer, its uninstaller
+  (`unins000.exe`) sits next to the exe, and settings shows an UNINSTALL
+  button. It asks for confirmation first, then starts the standard
+  Windows uninstaller and closes the game. Portable zip copies show
+  nothing.
+- **Icons on the menu buttons.** Every text button now carries a small
+  pixel-art glyph in the same style as the settings gear — play triangles
+  on PLAY / RESUME / NEXT, the exit symbol on QUIT, an arrow on BACK, a
+  house on MENU, a speaker on the sound toggle, corners on FULLSCREEN, a
+  circular arrow on RESTART / RESET SCORES, a letter A on WORD FINDING,
+  angle brackets / download / bug / plus / person on the ABOUT links, a
+  trash bin on UNINSTALL, and a check or cross on the Yes/No screen.
+  Buttons got a few pixels wider so text and icon never collide.
 
 ### Changed
 
