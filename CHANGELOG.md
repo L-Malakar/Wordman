@@ -29,10 +29,10 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   letter with a score under 50 showed "-50" while the game actually took
   less. The popup now shows the real amount (and nothing is shown at a
   score of 0).
-- **The ABOUT page never appeared.** The button existed on the title
-  screen, but the page itself was not part of the drawing code, so
-  clicking ABOUT left the title screen untouched. The page now renders
-  like the INFO page and every link on it works.
+- **The ABOUT page never appeared.** The button existed, but the page was
+  never built, so clicking ABOUT only dimmed the screen while every other
+  button vanished. The page is now built at startup and renders like the
+  INFO page; every link on it works.
 
 ### Added
 
@@ -41,8 +41,9 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   RESTART next to RESUME and MENU; mouse, keyboard and gamepad all work.
 - **The window title shows the version** ("Word-Man v0.1.2"), in windowed
   mode and fullscreen.
-- **ABOUT page on the title screen.** The bottom row is now PLAY / INFO /
-  ABOUT / QUIT. ABOUT opens a page with SOURCE CODE, SOURCE ZIP (direct
+- **ABOUT page on the title screen.** It opens from a small info icon
+  beside the settings gear at the top of the screen, so the bottom row is
+  back to PLAY / INFO / QUIT. The page shows SOURCE CODE, SOURCE ZIP (direct
   download of the source code), REPORT A BUG, NEW FEATURE and DEV PROFILE —
   each button opens the right GitHub page in the browser, BACK returns.
 - **Auto-pause when the window loses focus.** Alt-Tab or clicking another
