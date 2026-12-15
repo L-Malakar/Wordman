@@ -9,14 +9,14 @@ const sf::Color kCyan(0, 255, 255);
 const sf::Color kRed(255, 0, 0);
 const sf::Color kOrange(255, 184, 81);
 const sf::Color kWhite(222, 222, 255);
-const sf::Vector2f kBtn(104.f, 16.f);
+const sf::Vector2f kBtn(116.f, 16.f);
 }
 
 void Menus::buildTitle(Panel& p) {
     p.clear();
-    p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f});
-    p.addButton(BtnInfo,  "INFO",  {112.f, 256.f}, {52.f, 14.f});
-    p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f});
+    p.addButton(BtnPlay,  "PLAY",  {28.f, 256.f},  {52.f, 14.f}, 8.f, Panel::Icon::Play);
+    p.addButton(BtnInfo,  "INFO",  {112.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Info);
+    p.addButton(BtnQuit,  "QUIT",  {196.f, 256.f}, {52.f, 14.f}, 8.f, Panel::Icon::Power);
     p.addIconButton(BtnSettings, Panel::Icon::Gear, {204.f, -16.f}, {24.f, 12.f});   // where the pause button is in the game
     p.addIconButton(BtnAbout,    Panel::Icon::Info, {176.f, -16.f}, {24.f, 12.f});   // the ABOUT page, beside the gear
 }
@@ -32,10 +32,10 @@ void Menus::buildPause(Panel& p, float volume01, bool muted) {
     p.addText("PAUSED", {112.f, 56.f}, kYellow, 16.f);
     p.addText("VOLUME", {112.f, 92.f}, kCyan);
     p.setSlider({112.f, 108.f}, 120.f, volume01);
-    p.addButton(BtnMute,   muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 150.f}, kBtn);
-    p.addButton(BtnResume, "RESUME",                            {112.f, 174.f}, kBtn);
-    p.addButton(BtnRetry,  "RESTART",                           {112.f, 198.f}, kBtn);
-    p.addButton(BtnMenu,   "MENU",                              {112.f, 222.f}, kBtn);
+    p.addButton(BtnMute,   muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 150.f}, kBtn, 8.f, Panel::Icon::Sound);
+    p.addButton(BtnResume, "RESUME",                            {112.f, 174.f}, kBtn, 8.f, Panel::Icon::Play);
+    p.addButton(BtnRetry,  "RESTART",                           {112.f, 198.f}, kBtn, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnMenu,   "MENU",                              {112.f, 222.f}, kBtn, 8.f, Panel::Icon::Home);
 }
 
 void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
@@ -49,9 +49,9 @@ void Menus::buildDeath(Panel& p, int score, int highScore, int level) {
     p.addText("HIGH SCORE", {112.f, 124.f}, kCyan);
     p.addText(std::to_string(highScore), {112.f, 136.f}, kWhite);
     p.addText("LEVEL " + std::to_string(level), {112.f, 152.f}, kOrange);
-    p.addButton(BtnRetry, "RETRY", {112.f, 178.f}, kBtn);
-    p.addButton(BtnMenu,  "MENU",  {112.f, 200.f}, kBtn);
-    p.addButton(BtnQuit,  "QUIT",  {112.f, 222.f}, kBtn);
+    p.addButton(BtnRetry, "RETRY", {112.f, 178.f}, kBtn, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnMenu,  "MENU",  {112.f, 200.f}, kBtn, 8.f, Panel::Icon::Home);
+    p.addButton(BtnQuit,  "QUIT",  {112.f, 222.f}, kBtn, 8.f, Panel::Icon::Power);
 }
 
 void Menus::buildPass(Panel& p, int level, int score) {
@@ -61,8 +61,8 @@ void Menus::buildPass(Panel& p, int level, int score) {
     p.addText("LEVEL " + std::to_string(level), {112.f, 92.f}, kOrange);
     p.addText("SCORE", {112.f, 116.f}, kCyan);
     p.addText(std::to_string(score), {112.f, 128.f}, kWhite);
-    p.addButton(BtnNext, "NEXT LEVEL", {112.f, 172.f}, kBtn);
-    p.addButton(BtnMenu, "MENU",       {112.f, 196.f}, kBtn);
+    p.addButton(BtnNext, "NEXT LEVEL", {112.f, 172.f}, kBtn, 8.f, Panel::Icon::Play);
+    p.addButton(BtnMenu, "MENU",       {112.f, 196.f}, kBtn, 8.f, Panel::Icon::Home);
 }
 
 void Menus::buildInfo(Panel& p) {
@@ -89,33 +89,33 @@ void Menus::buildInfo(Panel& p) {
     p.addText("FAN-MADE PROJECT",             {112.f, 216.f}, kWhite, 6.f);
     p.addText("NOT AFFILIATED WITH BANDAI NAMCO", {112.f, 226.f}, kWhite, 6.f);
 
-    p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f});
+    p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildModeSelect(Panel& p, bool comingSoon) {
     p.clear();
     p.addText("SELECT MODE", {112.f, 52.f}, kYellow, 16.f);
 
-    p.addButton(BtnClassic, "CLASSIC", {112.f, 104.f}, {120.f, 18.f});
+    p.addButton(BtnClassic, "CLASSIC", {112.f, 104.f}, {128.f, 18.f}, 8.f, Panel::Icon::Play);
     p.addText("THE ARCADE GAME", {112.f, 122.f}, kCyan, 6.f);
 
-    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 150.f}, {120.f, 18.f});
+    p.addButton(BtnWordMode, "WORD FINDING", {112.f, 150.f}, {128.f, 18.f}, 8.f, Panel::Icon::Letter);
     if (comingSoon) p.addText("COMING SOON!", {112.f, 170.f}, kRed, 8.f);
     else            p.addText("COLLECT THE SECRET WORD", {112.f, 168.f}, kCyan, 6.f);
 
-    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f});
+    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildWordSlot(Panel& p, bool finished, int letters) {
     p.clear();
     if (finished) {
         p.addText("YOUR WORD HAS " + std::to_string(letters) + " LETTERS", {112.f, 168.f}, kCyan);
-        p.addButton(BtnSpin,     "SPIN AGAIN", {60.f, 196.f},  {96.f, 16.f});
-        p.addButton(BtnPlayWord, "PLAY",       {160.f, 196.f}, {64.f, 16.f});
-        p.addButton(BtnBack,     "BACK",       {112.f, 222.f}, {64.f, 14.f});
+        p.addButton(BtnSpin,     "SPIN AGAIN", {60.f, 196.f},  {104.f, 16.f}, 8.f, Panel::Icon::Restart);
+        p.addButton(BtnPlayWord, "PLAY",       {160.f, 196.f}, {64.f, 16.f},  8.f, Panel::Icon::Play);
+        p.addButton(BtnBack,     "BACK",       {112.f, 222.f}, {64.f, 14.f},  8.f, Panel::Icon::Back);
     } else {
         p.addText("SPINNING...", {112.f, 168.f}, kYellow);
-        p.addButton(BtnBack, "BACK", {112.f, 196.f}, {64.f, 14.f});
+        p.addButton(BtnBack, "BACK", {112.f, 196.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
     }
 }
 
@@ -134,8 +134,8 @@ void Menus::buildWordWin(Panel& p, const std::string& word, int level, int score
     else           p.addText("NO TIME BONUS",                          {112.f, 134.f}, kWhite);
     p.addText("SCORE", {112.f, 154.f}, kCyan);
     p.addText(std::to_string(score), {112.f, 166.f}, kWhite);
-    p.addButton(BtnNext, "NEXT WORD", {112.f, 194.f}, kBtn);
-    p.addButton(BtnMenu, "MENU",      {112.f, 216.f}, kBtn);
+    p.addButton(BtnNext, "NEXT WORD", {112.f, 194.f}, kBtn, 8.f, Panel::Icon::Play);
+    p.addButton(BtnMenu, "MENU",      {112.f, 216.f}, kBtn, 8.f, Panel::Icon::Home);
 }
 
 void Menus::buildWordSpin(Panel& p, bool finished, int letters, int level) {
@@ -143,7 +143,7 @@ void Menus::buildWordSpin(Panel& p, bool finished, int letters, int level) {
     p.addText("LEVEL " + std::to_string(level), {112.f, 76.f}, kOrange);
     if (finished) p.addText("YOUR WORD HAS " + std::to_string(letters) + " LETTERS", {112.f, 168.f}, kCyan);
     else          p.addText("SPINNING...", {112.f, 168.f}, kYellow);
-    p.addButton(BtnSkip, "BACK", {112.f, 200.f}, {64.f, 14.f});     // skips the animation
+    p.addButton(BtnSkip, "BACK", {112.f, 200.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);     // skips the animation
 }
 
 void Menus::buildConfirm(Panel& p, const char* line1, const char* line2) {
@@ -153,26 +153,28 @@ void Menus::buildConfirm(Panel& p, const char* line1, const char* line2) {
     p.addText(line2, {112.f, 100.f}, kYellow, 16.f);
 
     // CANCEL is added first, so the arrow keys land on it first (the safe choice)
-    p.addButton(BtnQuitCancel, "CANCEL", {152.f, 150.f}, {72.f, 18.f});
-    p.addButton(BtnQuitYes,    "YES",    {72.f, 150.f},  {72.f, 18.f});
+    p.addButton(BtnQuitCancel, "CANCEL", {152.f, 150.f}, {72.f, 18.f}, 8.f, Panel::Icon::Cross);
+    p.addButton(BtnQuitYes,    "YES",    {72.f, 150.f},  {72.f, 18.f}, 8.f, Panel::Icon::Check);
 }
 
-void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared) {
+void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen, bool scoresCleared, bool canUninstall) {
     p.clear();
     p.setDim(235);
-    const sf::Vector2f wide(136.f, 16.f);
+    const sf::Vector2f wide(152.f, 16.f);
 
     p.addText("SETTINGS", {112.f, 34.f}, kYellow, 16.f);
 
     p.addText("SOUND",  {112.f, 62.f}, kCyan);
     p.addText("VOLUME", {112.f, 78.f}, kWhite);
     p.setSlider({112.f, 92.f}, 120.f, volume01);
-    p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 124.f}, wide);
+    p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 118.f}, wide, 8.f, Panel::Icon::Sound);
 
-    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 150.f}, wide);
-    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 176.f}, wide);
+    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 142.f}, wide, 8.f, Panel::Icon::Expand);
+    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 166.f}, wide, 8.f, Panel::Icon::Restart);
+    if (canUninstall)   // only the installed version has an uninstaller next to the exe
+        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 190.f}, wide, 8.f, Panel::Icon::Trash);
 
-    p.addButton(BtnBack, "BACK", {112.f, 208.f}, {64.f, 14.f});
+    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildAbout(Panel& p) {
@@ -186,10 +188,10 @@ void Menus::buildAbout(Panel& p) {
     p.addText("DEV: L-MALAKAR",        {112.f, 86.f}, kOrange);
     p.addText("A LINK OPENS IN YOUR BROWSER", {112.f, 100.f}, kWhite, 6.f);
 
-    p.addButton(BtnAboutSrc,  "SOURCE CODE",  {112.f, 116.f}, kBtn);
-    p.addButton(BtnAboutZip,  "SOURCE ZIP",   {112.f, 138.f}, kBtn);
-    p.addButton(BtnAboutBug,  "REPORT A BUG", {112.f, 160.f}, kBtn);
-    p.addButton(BtnAboutFeat, "NEW FEATURE",  {112.f, 182.f}, kBtn);
-    p.addButton(BtnAboutDev,  "DEV PROFILE",  {112.f, 204.f}, kBtn);
-    p.addButton(BtnAboutBack, "BACK",         {112.f, 226.f}, kBtn);
+    p.addButton(BtnAboutSrc,  "SOURCE CODE",  {112.f, 116.f}, kBtn, 8.f, Panel::Icon::Code);
+    p.addButton(BtnAboutZip,  "SOURCE ZIP",   {112.f, 138.f}, kBtn, 8.f, Panel::Icon::Download);
+    p.addButton(BtnAboutBug,  "REPORT A BUG", {112.f, 160.f}, kBtn, 8.f, Panel::Icon::Bug);
+    p.addButton(BtnAboutFeat, "NEW FEATURE",  {112.f, 182.f}, kBtn, 8.f, Panel::Icon::Plus);
+    p.addButton(BtnAboutDev,  "DEV PROFILE",  {112.f, 204.f}, kBtn, 8.f, Panel::Icon::Person);
+    p.addButton(BtnAboutBack, "BACK",         {112.f, 226.f}, kBtn, 8.f, Panel::Icon::Back);
 }
