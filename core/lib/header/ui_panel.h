@@ -8,7 +8,9 @@
 class Panel {
 public:
     enum class Align { Left, Center, Right };
-    enum class Icon { None, Gear, Info };
+    enum class Icon { None, Gear, Info, Play, Power, Restart, Home, Back,
+                      Expand, Trash, Sound, Plus, Bug, Person, Download,
+                      Code, Check, Cross, Letter };
 
     static bool loadFont(const std::string& path);      // once, shared by every panel
 
@@ -19,7 +21,7 @@ public:
     void addText(const std::string& text, sf::Vector2f mapPos, sf::Color color,
                  float size = 8.f, Align align = Align::Center);
     void addButton(int id, const std::string& label, sf::Vector2f center, sf::Vector2f size,
-                   float textSize = 8.f);
+                   float textSize = 8.f, Icon icon = Icon::None);
     void setSlider(sf::Vector2f center, float width, float value01);
     void addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f size);
 
@@ -51,10 +53,9 @@ private:
     void drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
                   sf::Color outline, float thickness);
     void setSliderFromMouse(sf::Vector2f mapPos);
-    void drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color);
-    void drawInfo(sf::RenderTarget& t, sf::Vector2f center, sf::Color color);
+    void drawGlyph(sf::RenderTarget& t, Icon icon, sf::Vector2f center, sf::Color color);
     void drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
-                     sf::Vector2f center, sf::Color color);   // both icons are 9x9 pixel glyphs
+                     sf::Vector2f center, sf::Color color);   // all icons are 9x9 pixel glyphs
 
     std::vector<TextItem>   m_texts;
     std::vector<ButtonItem> m_buttons;
