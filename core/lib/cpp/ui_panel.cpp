@@ -137,6 +137,9 @@ void Panel::draw(sf::RenderTarget& target) {
         if (b.icon == Icon::Gear)
             drawGear(target, b.rect.position + b.rect.size / 2.f,
                      (b.id == m_focusId) ? kYellow : sf::Color::White);
+        else if (b.icon == Icon::Info)
+            drawInfo(target, b.rect.position + b.rect.size / 2.f,
+                     (b.id == m_focusId) ? kYellow : sf::Color::White);
     }
 
     if (m_slider.active) {
@@ -195,20 +198,10 @@ void Panel::addIconButton(int id, Icon icon, sf::Vector2f center, sf::Vector2f s
     m_buttons.back().icon = icon;
 }
 
-// A 9x9 pixel-art gear (1 map pixel per square), drawn as one batch of triangles
-void Panel::drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) {
-    static const char* kGear[9] = {
-        "...XXX...",
-        ".X.XXX.X.",
-        "..XXXXX..",
-        "XXX...XXX",
-        "XXX...XXX",
-        "XXX...XXX",
-        "..XXXXX..",
-        ".X.XXX.X.",
-        "...XXX..."
-    };
-
+// The title-screen icons are 9x9 pixel-art glyphs ('X' = one map pixel),
+// drawn as one batch of triangles in the same chunky style as the rest of the UI
+void Panel::drawBitmap9(sf::RenderTarget& t, const char* const (&rows)[9],
+                        sf::Vector2f center, sf::Color color) {
     // Corner positions are computed once, so neighbouring squares share exact edges (no gaps)
     float xs[10], ys[10];
     for (int i = 0; i < 10; ++i) {
@@ -226,10 +219,40 @@ void Panel::drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) 
 
     for (int r = 0; r < 9; ++r) {
         for (int c = 0; c < 9; ++c) {
-            if (kGear[r][c] != 'X') continue;
+            if (rows[r][c] != 'X') continue;
             add(xs[c], ys[r]);     add(xs[c + 1], ys[r]);     add(xs[c], ys[r + 1]);
             add(xs[c + 1], ys[r]); add(xs[c + 1], ys[r + 1]); add(xs[c], ys[r + 1]);
         }
     }
     t.draw(v.data(), v.size(), sf::PrimitiveType::Triangles);
+}
+
+void Panel::drawGear(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) {
+    static const char* kGear[9] = {
+        "...XXX...",
+        ".X.XXX.X.",
+        "..XXXXX..",
+        "XXX...XXX",
+        "XXX...XXX",
+        "XXX...XXX",
+        "..XXXXX..",
+        ".X.XXX.X.",
+        "...XXX..."
+    };
+    drawBitmap9(t, kGear, center, color);
+}
+
+void Panel::drawInfo(sf::RenderTarget& t, sf::Vector2f center, sf::Color color) {
+    static const char* kInfo[9] = {                  // a little "i", like the gear
+        "...XXX...",
+        "...XXX...",
+        ".........",
+        "..XXXXX..",
+        "...XXX...",
+        "...XXX...",
+        "...XXX...",
+        "..XXXXX..",
+        "........."
+    };
+    drawBitmap9(t, kInfo, center, color);
 }
