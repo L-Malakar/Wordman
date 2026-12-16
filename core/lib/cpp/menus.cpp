@@ -98,9 +98,9 @@ void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const
     p.clear();
     p.setDim(235);
 
-    p.addText("KEY BINDS", {112.f, 24.f}, kYellow, 16.f);
-    p.addText("CLICK AN ACTION, PRESS A KEY", {112.f, 44.f}, kCyan, 6.f);
-    p.addText(note.empty() ? "ESC CANCELS A REBIND" : note, {112.f, 54.f},
+    p.addText("KEY BINDS", {112.f, 26.f}, kYellow, 16.f);
+    p.addText("CLICK AN ACTION, PRESS A KEY", {112.f, 46.f}, kCyan, 6.f);
+    p.addText(note.empty() ? "ESC CANCELS A REBIND" : note, {112.f, 56.f},
               note.empty() ? kWhite : kRed, 6.f);
 
     static const Menus::Id ids[] = {BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight,
@@ -114,17 +114,18 @@ void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const
                                             KeyBinds::Action::AltUp, KeyBinds::Action::AltDown,
                                             KeyBinds::Action::AltLeft, KeyBinds::Action::AltRight,
                                             KeyBinds::Action::Pause, KeyBinds::Action::Mute};
-    const sf::Vector2f sz(104.f, 13.f);
-    for (int i = 0; i < 10; ++i) {          // one row per action, reset arrow on the right
-        const float y = 66.f + 15.f * i;
+    const sf::Vector2f sz(90.f, 13.f);
+    for (int i = 0; i < 10; ++i) {          // five rows, two columns — reset arrow beside each action
+        const float x = (i % 2 == 0) ? 51.f : 163.f;
+        const float y = 76.f + 18.f * (i / 2);
         std::string label = (rebindSlot == i) ? "PRESS A KEY"
             : std::string(KeyBinds::actionName(acts[i])) + ": " + KeyBinds::keyName(binds.key(acts[i]));
-        p.addButton(ids[i], label, {63.f, y}, sz, 6.f);
+        p.addButton(ids[i], label, {x, y}, sz, 6.f);
         if (!binds.isDefault(acts[i]))      // only customized actions get a reset arrow
-            p.addIconButton(rst[i], Panel::Icon::Restart, {124.f, y}, {14.f, 13.f});
+            p.addIconButton(rst[i], Panel::Icon::Restart, {(i % 2 == 0) ? 104.f : 216.f, y}, {12.f, 13.f});
     }
-    p.addButton(BtnBindsReset, "RESET DEFAULTS", {112.f, 216.f}, {120.f, 14.f}, 6.f, Panel::Icon::Restart);
-    p.addButton(BtnBack, "BACK", {112.f, 234.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBindsReset, "RESET DEFAULTS", {112.f, 172.f}, {120.f, 14.f}, 6.f, Panel::Icon::Restart);
+    p.addButton(BtnBack, "BACK", {112.f, 202.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildUninstallWarning(Panel& p) {
