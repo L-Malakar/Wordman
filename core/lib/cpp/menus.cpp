@@ -78,6 +78,7 @@ void Menus::buildInfo(Panel& p) {
     p.addText("FULLSCREEN: F11/ALT+ENTER",    {112.f, 96.f},  kWhite);
     p.addText("MENUS: ARROWS + ENTER",        {112.f, 108.f}, kWhite);
     p.addText("MOUSE: CLICK BUTTONS",         {112.f, 120.f}, kWhite);
+    p.addText("REBIND KEYS IN SETTINGS",      {112.f, 130.f}, kWhite, 6.f);
 
     p.addText("CLASSIC: EAT ALL DOTS",        {112.f, 140.f}, kCyan);
     p.addText("WORD MODE: COLLECT THE",       {112.f, 152.f}, kCyan);
@@ -90,6 +91,49 @@ void Menus::buildInfo(Panel& p) {
     p.addText("NOT AFFILIATED WITH BANDAI NAMCO", {112.f, 226.f}, kWhite, 6.f);
 
     p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+}
+
+void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot) {
+    p.clear();
+    p.setDim(235);
+
+    p.addText("KEY BINDS", {112.f, 26.f}, kYellow, 16.f);
+    p.addText("CLICK AN ACTION, THEN PRESS A KEY", {112.f, 48.f}, kCyan, 6.f);
+    p.addText("ESC CANCELS A REBIND",              {112.f, 58.f}, kWhite, 6.f);
+
+    static const Menus::Id ids[] = {BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight,
+                                    BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight,
+                                    BtnBindPause, BtnBindMute};
+    static const KeyBinds::Action acts[] = {KeyBinds::Action::Up, KeyBinds::Action::Down,
+                                            KeyBinds::Action::Left, KeyBinds::Action::Right,
+                                            KeyBinds::Action::AltUp, KeyBinds::Action::AltDown,
+                                            KeyBinds::Action::AltLeft, KeyBinds::Action::AltRight,
+                                            KeyBinds::Action::Pause, KeyBinds::Action::Mute};
+    const sf::Vector2f sz(104.f, 14.f);
+    for (int i = 0; i < 10; ++i) {          // two columns of five
+        const float x = (i % 2 == 0) ? 56.f : 168.f;
+        const float y = 78.f + 18.f * (i / 2);
+        std::string label = std::string(KeyBinds::actionName(acts[i])) + ": ";
+        label += (rebindSlot == i) ? "PRESS A KEY" : KeyBinds::keyName(binds.key(acts[i]));
+        p.addButton(ids[i], label, {x, y}, sz, 6.f);
+    }
+    p.addButton(BtnBindsReset, "RESET DEFAULTS", {112.f, 172.f}, {120.f, 14.f}, 6.f, Panel::Icon::Restart);
+    p.addButton(BtnBack, "BACK", {112.f, 202.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+}
+
+void Menus::buildUninstallWarning(Panel& p) {
+    p.clear();
+    p.setDim(245);
+
+    p.addText("WARNING!", {112.f, 52.f}, kRed, 16.f);
+    p.addText("UNINSTALLING DELETES",      {112.f, 92.f},  kWhite);
+    p.addText("THE GAME FROM YOUR PC",     {112.f, 104.f}, kWhite);
+    p.addText("THERE IS NO WAY BACK!",     {112.f, 126.f}, kRed);
+    p.addText("YOUR SAVES WILL BE KEPT",   {112.f, 146.f}, kCyan);
+
+    // CANCEL is added first, so the arrow keys land on it first (the safe choice)
+    p.addButton(BtnQuitCancel, "CANCEL",   {152.f, 186.f}, {72.f, 18.f});
+    p.addButton(BtnQuitYes,    "CONTINUE", {72.f, 186.f},  {72.f, 18.f});
 }
 
 void Menus::buildModeSelect(Panel& p, bool comingSoon) {
@@ -167,14 +211,15 @@ void Menus::buildSettings(Panel& p, float volume01, bool muted, bool fullscreen,
     p.addText("SOUND",  {112.f, 62.f}, kCyan);
     p.addText("VOLUME", {112.f, 78.f}, kWhite);
     p.setSlider({112.f, 92.f}, 120.f, volume01);
-    p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 118.f}, wide, 8.f, Panel::Icon::Sound);
+    p.addButton(BtnMute, muted ? "SOUND: OFF" : "SOUND: ON", {112.f, 110.f}, wide, 8.f, Panel::Icon::Sound);
 
-    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 142.f}, wide, 8.f, Panel::Icon::Expand);
-    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 166.f}, wide, 8.f, Panel::Icon::Restart);
+    p.addButton(BtnFullscreen, fullscreen ? "FULLSCREEN: ON" : "FULLSCREEN: OFF", {112.f, 132.f}, wide, 8.f, Panel::Icon::Expand);
+    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 154.f}, wide, 8.f, Panel::Icon::Key);
+    p.addButton(BtnResetScores, scoresCleared ? "SCORES RESET" : "RESET SCORES", {112.f, 176.f}, wide, 8.f, Panel::Icon::Restart);
     if (canUninstall)   // only the installed version has an uninstaller next to the exe
-        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 190.f}, wide, 8.f, Panel::Icon::Trash);
+        p.addButton(BtnUninstall, "UNINSTALL", {112.f, 198.f}, wide, 8.f, Panel::Icon::Trash);
 
-    p.addButton(BtnBack, "BACK", {112.f, 214.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBack, "BACK", {112.f, 220.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildAbout(Panel& p) {
