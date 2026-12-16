@@ -158,7 +158,7 @@ void Panel::draw(sf::RenderTarget& target) {
         drawRect(target, sf::FloatRect({left + m_slider.width * m_slider.value - 2.f, cy - 5.f}, {4.f, 10.f}),
                  sf::Color::White, sf::Color::Transparent, 0.f);
         drawText(target, std::to_string(static_cast<int>(m_slider.value * 100.f + 0.5f)) + "%",
-                 {m_slider.center.x, cy + 14.f}, sf::Color::White, 8.f, Align::Center);
+                 {m_slider.center.x + m_slider.width / 2.f + 18.f, cy}, sf::Color::White, 8.f, Align::Center);
     }
 }
 
