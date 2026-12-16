@@ -39,6 +39,10 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   stale value when the file read came back empty. The reset now zeroes
   both HUD numbers instantly, and loading a missing file means "no high
   score" — a wipe is a wipe, every time.
+- **The volume percentage sat on the SOUND button in the settings.** The
+  slider drew its percent text right under the track, exactly where the
+  next button starts. The text now sits beside the slider on its own
+  row — in the settings and the pause menu alike.
 
 ### Added
 
@@ -68,14 +72,19 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   and there is no way back; only the saves in `User_data` are kept),
   then the Yes/No question, and on YES the standard Windows uninstaller
   starts while the game closes. Portable zip copies show nothing.
-- **KEY BINDS screen in the settings.** SETTINGS now has a KEY BINDS
-  button that opens a rebind menu like any other game: ten actions (the
-  four steering keys and their WASD alternates, PAUSE and MUTE) each
-  show their current key — click one, press a key, done. ESC cancels a
-  rebind, RESET DEFAULTS restores arrows / WASD / P / M, and the choices
-  are saved to `main/Data/User_data/keys.txt` so they survive a restart.
-  The steering follows the bindings in game; Esc stays reserved for the
-  menus (it cannot be bound), and fullscreen stays on F11 / Alt+Enter.
+- **KEY BINDS screen — in the settings and on the LEVEL CLEAR screen.**
+  SETTINGS now has a KEY BINDS button that opens a rebind menu like any
+  other game: ten actions (the four steering keys and their WASD
+  alternates, PAUSE and MUTE) each show their current key — click one,
+  press a key, done. A key can serve only one action: picking a key that
+  is already in use is refused with a red note. Every customized action
+  carries a small reset arrow that puts just that key back, RESET
+  DEFAULTS asks Yes/No before restoring arrows / WASD / P / M at once,
+  and the LEVEL CLEAR menu got the same KEY BINDS button so the keys can
+  also be changed mid-game. The choices are saved to
+  `main/Data/User_data/keys.txt` so they survive a restart; the steering
+  follows the bindings in game, Esc stays reserved for the menus (it
+  cannot be bound), and fullscreen stays on F11 / Alt+Enter.
 - **Icons on the menu buttons.** Every text button now carries a small
   pixel-art glyph in the same style as the settings gear — play triangles
   on PLAY / RESUME / NEXT, the exit symbol on QUIT, an arrow on BACK, a
