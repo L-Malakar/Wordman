@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "map_box.h"
+#include "key_binds.h"
 
 enum class Direction { None, Up, Down, Left, Right };
 
@@ -12,7 +13,8 @@ public:
     Player() = default;
 
     bool load(const std::string& dir);   // loads the 4 GIFs from this folder
-    void handleInput();                  // Arrow keys / WASD
+    void handleInput();                  // the bound steering keys (arrows / WASD by default)
+    void setBinds(const KeyBinds* binds) { m_binds = binds; }   // rebindable steering keys
 
     void setDirection(Direction d);
     Direction getDirection() const { return m_dir; }
@@ -65,6 +67,7 @@ private:
     bool m_keyDown[4]   = {false, false, false, false};   // Up, Down, Left, Right last frame
     sf::Vector2f m_snap{0.f, 0.f};                         // remaining glide into a corridor
     const MapBox* m_box = nullptr;
+    const KeyBinds* m_binds = nullptr;    // the user's key bindings (null = built-in keys)
     bool      m_moving  = false;
     float     m_speed   = 240.f;
     float     m_scale   = 1.f;
