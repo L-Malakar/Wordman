@@ -14,8 +14,8 @@ struct LevelConfig {
 
 inline LevelConfig levelConfig(int level) {
     static const float fright[21] = {6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1, 0, 0, 0};
-    static const int   elroy[21]  = {20, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 80, 80, 80,
-                                     100, 100, 100, 100, 120, 120, 120};
+    static const int   elroy[21]  = {20, 30, 40, 40, 40, 50, 50, 50, 50, 60, 60, 60, 80, 80, 80,
+                                     100, 100, 100, 100, 120, 120};
     const int L = std::max(1, level);
     const int i = std::min(L, 21) - 1;
 
@@ -36,7 +36,10 @@ inline LevelConfig levelConfig(int level) {
         c.elroy1Speed = 0.90f; c.elroy2Speed = 0.95f;
     } else {
         c.ghostSpeed = 0.95f; c.ghostTunnelSpeed = 0.50f; c.ghostFrightSpeed = 0.60f;
-        c.elroy1Speed = 1.00f; c.elroy2Speed = 1.05f;
+        // Arcade table: from level 5 Cruise Elroy runs at 95/100% — Blinky may
+        // match Pac-Man's speed at the end of a level, but never pass him.
+        // Level 21+ (where even Pac-Man slows to 90%) Elroy stays at 95%.
+        c.elroy1Speed = 0.95f; c.elroy2Speed = (L <= 20) ? 1.00f : 0.95f;
     }
     c.elroy1Dots = elroy[i];
     c.elroy2Dots = elroy[i] / 2;
