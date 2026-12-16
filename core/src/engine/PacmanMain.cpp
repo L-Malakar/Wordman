@@ -665,6 +665,8 @@ static int gameMain()
             return;
         }
         if (showQuitConfirm) return;
+        if (showKeyBinds) return;              // the binds screen: A only works its own buttons,
+                                               // never "next level" behind it
         if (gameState == GameState::Loading || gameState == GameState::Cutscene) skipLoading = true;
         else if (gameState == GameState::WordSpin) skipSpin = true;
         else if (paused) setPausedState(false);
@@ -848,7 +850,8 @@ static int gameMain()
                         else if (gameState == GameState::Playing) setPausedState(true);
                     }
                 }
-                if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed && !showQuitConfirm) {     // Enter = the main button
+                if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed &&
+                    !showQuitConfirm && !showKeyBinds) {     // Enter = the main button (never behind the binds screen)
                     if (paused) setPausedState(false);
                     else if (gameState == GameState::DeathScreen) startNewGame();
                     else if (gameState == GameState::LevelClear && passVisible) nextLevelRequested = true;
