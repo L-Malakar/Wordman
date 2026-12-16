@@ -54,6 +54,7 @@ void Hud::loadHighScore(const std::string& path) {
     std::ifstream f(path);
     int v = 0;
     if (f >> v && v > 0) m_high = v;
+    else                 m_high = 0;   // no file (fresh or wiped): no high score
 }
 
 void Hud::saveHighScore(const std::string& path) const {
