@@ -4,17 +4,25 @@
 
 // ---------------------------------------------------------------- defaults
 
+sf::Keyboard::Key KeyBinds::defaultKey(Action a) {
+    switch (a) {
+        case Action::Up:       return sf::Keyboard::Key::Up;
+        case Action::Down:     return sf::Keyboard::Key::Down;
+        case Action::Left:     return sf::Keyboard::Key::Left;
+        case Action::Right:    return sf::Keyboard::Key::Right;
+        case Action::AltUp:    return sf::Keyboard::Key::W;
+        case Action::AltDown:  return sf::Keyboard::Key::S;
+        case Action::AltLeft:  return sf::Keyboard::Key::A;
+        case Action::AltRight: return sf::Keyboard::Key::D;
+        case Action::Pause:    return sf::Keyboard::Key::P;
+        case Action::Mute:     return sf::Keyboard::Key::M;
+        default:               return sf::Keyboard::Key::Unknown;
+    }
+}
+
 void KeyBinds::resetDefaults() {
-    m_keys[static_cast<int>(Action::Up)]       = sf::Keyboard::Key::Up;
-    m_keys[static_cast<int>(Action::Down)]     = sf::Keyboard::Key::Down;
-    m_keys[static_cast<int>(Action::Left)]     = sf::Keyboard::Key::Left;
-    m_keys[static_cast<int>(Action::Right)]    = sf::Keyboard::Key::Right;
-    m_keys[static_cast<int>(Action::AltUp)]    = sf::Keyboard::Key::W;
-    m_keys[static_cast<int>(Action::AltDown)]  = sf::Keyboard::Key::S;
-    m_keys[static_cast<int>(Action::AltLeft)]  = sf::Keyboard::Key::A;
-    m_keys[static_cast<int>(Action::AltRight)] = sf::Keyboard::Key::D;
-    m_keys[static_cast<int>(Action::Pause)]    = sf::Keyboard::Key::P;
-    m_keys[static_cast<int>(Action::Mute)]     = sf::Keyboard::Key::M;
+    for (int i = 0; i < ACTION_COUNT; ++i)
+        m_keys[i] = defaultKey(static_cast<Action>(i));
 }
 
 // ------------------------------------------------------------ action names
