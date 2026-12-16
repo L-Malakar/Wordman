@@ -20,6 +20,8 @@ public:
     void set(Action a, sf::Keyboard::Key k) { m_keys[static_cast<int>(a)] = k; }
 
     void resetDefaults();                               // arrows, WASD, P, M
+    static sf::Keyboard::Key defaultKey(Action a);      // the built-in key of one action
+    bool isDefault(Action a) const { return key(a) == defaultKey(a); }   // for the per-row reset arrows
 
     static const char* actionName(Action a);            // "MOVE UP", for the menu buttons
     static const char* actionTag(Action a);             // "up", for the keys file
