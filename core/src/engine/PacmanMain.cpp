@@ -430,6 +430,7 @@ static int gameMain()
 
     auto changeVolume = [&](float delta) {
         audio.changeVolume(delta);
+        audio.play(Sfx::Nav);                    // a little tick per volume step
         if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume on its own slider
         if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
         refreshSettings();
@@ -444,6 +445,8 @@ static int gameMain()
                                     Menus::BtnBindRPause, Menus::BtnBindRMute};
 
     auto onButton = [&](int id) {
+        Sfx uiSfx = Sfx::Click;                  // every press answers; most with a click,
+                                                 // some (back, confirm, refused) differently
         for (int i = 0; i < 10; ++i)
             if (id == bindRstIds[i]) {           // the little arrow: put just this action back to default
                 const KeyBinds::Action a = static_cast<KeyBinds::Action>(i);
@@ -452,6 +455,7 @@ static int gameMain()
                 if (rebindSlot == i) rebindSlot = -1;
                 bindNote.clear();
                 rebuildBinds();
+                audio.play(Sfx::Click);
                 return;
             }
         for (int i = 0; i < 10; ++i)
@@ -459,6 +463,7 @@ static int gameMain()
                 rebindSlot = i;
                 bindNote.clear();
                 rebuildBinds();
+                audio.play(Sfx::Click);
                 return;
             }
         switch (id) {
@@ -478,6 +483,8 @@ static int gameMain()
                     wordModeRequested = true;
                     showWordSlot = false;
                     startLock = 0.4f;
+                } else {
+                    uiSfx = Sfx::Error;            // the reels are still spinning: not yet
                 }
                 break;
             case Menus::BtnSpin:
@@ -540,6 +547,7 @@ static int gameMain()
                 Menus::buildUninstallWarning(quitPanel);
                 break;
             case Menus::BtnQuitYes:
+                uiSfx = Sfx::Confirm;              // YES always sounds like "done"
                 showQuitConfirm = false;
                 if (confirmWhat == 4 && !uninstallWarned) {    // the warning was read: now ask for real
                     uninstallWarned = true;
@@ -581,10 +589,10 @@ static int gameMain()
                     window.close();
                 }
                 break;
-            case Menus::BtnQuitCancel: showQuitConfirm = false; break;
+            case Menus::BtnQuitCancel: uiSfx = Sfx::Back; showQuitConfirm = false; break;
             case Menus::BtnInfo:   showInfo = true;  break;
             case Menus::BtnAbout:  showAbout = true; break;
-            case Menus::BtnAboutBack: showAbout = false; break;
+            case Menus::BtnAboutBack: uiSfx = Sfx::Back; showAbout = false; break;
             case Menus::BtnKeyBinds:
                 showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
@@ -603,7 +611,8 @@ static int gameMain()
             case Menus::BtnAboutBug:  openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=bug_report.yml"); break;
             case Menus::BtnAboutFeat: openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=feature_request.yml"); break;
             case Menus::BtnAboutDev:  openUrl("https://github.com/L-Malakar"); break;
-            case Menus::BtnBack:   if (showWordSlot) {
+            case Menus::BtnBack:   uiSfx = Sfx::Back;
+                if (showWordSlot) {
                     showWordSlot = false;
                     showModeSelect = true;
                     modeComingSoon = false;
@@ -629,6 +638,7 @@ static int gameMain()
                 break;
             default: break;
         }
+        audio.play(uiSfx);                       // the press is answered (Click, Back, Confirm or Error)
     };
 
     // The screen that receives mouse clicks right now
@@ -653,7 +663,10 @@ static int gameMain()
 
     auto menuNav = [&](int delta) {          // previous / next button
         Panel* nav = activePanel();
-        if (nav && nav != &hudPanel) nav->keyNavigate(delta);
+        if (nav && nav != &hudPanel) {
+            nav->keyNavigate(delta);
+            audio.play(Sfx::Nav);                // the highlight moves with a tiny tick
+        }
     };
 
     auto menuConfirm = [&]() {               // A: use the highlighted button, or the screen's main action
@@ -680,6 +693,9 @@ static int gameMain()
     };
 
     auto menuBack = [&]() {                  // B: one step back
+        const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings ||
+                                showModeSelect || showInfo || showAbout;
+        if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
         if (showQuitConfirm)      showQuitConfirm = false;
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
                                     showKeyBinds = false; bindsFromPass = false;
@@ -750,6 +766,7 @@ static int gameMain()
                     rebindConsumed = true;
                     if (key->code == sf::Keyboard::Key::Escape) {    // Esc is reserved: cancel the rebind
                         rebindSlot = -1;
+                        audio.play(Sfx::Back);
                     } else if (key->code != sf::Keyboard::Key::Unknown) {
                         int clash = -1;                  // one key, one job: refuse duplicates
                         for (int j = 0; j < KeyBinds::ACTION_COUNT; ++j)
@@ -757,10 +774,12 @@ static int gameMain()
                         if (clash >= 0) {
                             bindNote = std::string(KeyBinds::keyName(key->code)) + " IS ALREADY USED FOR "
                                      + KeyBinds::actionName(static_cast<KeyBinds::Action>(clash));
+                            audio.play(Sfx::Error);      // refused: the low buzz
                         } else {
                             binds.set(static_cast<KeyBinds::Action>(rebindSlot), key->code);
                             binds.save(keysPath);        // the choice survives a restart
                             bindNote.clear();
+                            audio.play(Sfx::Click);      // captured
                         }
                         rebindSlot = -1;
                     }
@@ -798,7 +817,8 @@ static int gameMain()
                 if (!rebindConsumed &&
                     (key->code == sf::Keyboard::Key::F11 ||
                      (key->code == sf::Keyboard::Key::Enter && key->alt)))
-                    { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings(); }
+                    { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings();
+                      audio.play(Sfx::Click); }        // same answer as the FULLSCREEN button
                 if (!rebindConsumed &&
                     key->code == sf::Keyboard::Key::P && gameState == GameState::Playing && !showQuitConfirm) {
                     paused = !paused;
@@ -815,7 +835,11 @@ static int gameMain()
                 if (!rebindConsumed && (key->code == sf::Keyboard::Key::Equal  || key->code == sf::Keyboard::Key::Add))      changeVolume(5.f);
                 if (gameState == GameState::Title && showModeSelect && startLock <= 0.f && !enterConsumed) {
                     if (key->code == sf::Keyboard::Key::Enter && !key->alt) classicRequested = true;
-                    if (key->code == sf::Keyboard::Key::Escape) { showModeSelect = false; modeComingSoon = false; }
+                    if (key->code == sf::Keyboard::Key::Escape) {
+                        showModeSelect = false;
+                        modeComingSoon = false;
+                        audio.play(Sfx::Back);
+                    }
                 }
                 if (key->code == sf::Keyboard::Key::Enter && !key->alt && !enterConsumed &&
                     showWordSlot && slot.finished() && startLock <= 0.f)
@@ -824,14 +848,19 @@ static int gameMain()
                     showWordSlot = false;
                     showModeSelect = true;
                     Menus::buildModeSelect(modePanel, false);
+                    audio.play(Sfx::Back);
                 }
                 {
                     bool escConsumed = false;
                     if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) {
                         showQuitConfirm = false;       // Esc = cancel the confirm (do not also unpause)
                         escConsumed = true;
+                        audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showSettings) {
+                        showSettings = false;
+                        audio.play(Sfx::Back);
+                    }
                     if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed) {
                         const bool backToPass = bindsFromPass;
                         showKeyBinds = false;          // Esc leaves the binds screen where it came from
@@ -842,9 +871,16 @@ static int gameMain()
                             Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
                         }
                         escConsumed = true;
+                        audio.play(Sfx::Back);
                     }
-                    if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
-                    if (key->code == sf::Keyboard::Key::Escape && showAbout) showAbout = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showInfo) {
+                        showInfo = false;
+                        audio.play(Sfx::Back);
+                    }
+                    if (key->code == sf::Keyboard::Key::Escape && showAbout) {
+                        showAbout = false;
+                        audio.play(Sfx::Back);
+                    }
                     if (key->code == sf::Keyboard::Key::Escape && !escConsumed) {
                         if (paused) setPausedState(false);
                         else if (gameState == GameState::Playing) setPausedState(true);
@@ -962,7 +998,7 @@ static int gameMain()
                 if (got.decoy) {                                   // wrong letter: lose points
                     int penalty = std::min(50, eatSystem.getScore());
                     eatSystem.addScore(-penalty);
-                    audio.play(Sfx::Dot);
+                    audio.play(Sfx::Error);                        // the low buzz says "wrong one"
                     if (penalty > 0) hud.addPopup("-" + std::to_string(penalty), got.pos, 1.0f);
                 } else {
                     eatSystem.addScore(100);
