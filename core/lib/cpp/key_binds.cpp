@@ -29,10 +29,10 @@ void KeyBinds::resetDefaults() {
 
 const char* KeyBinds::actionName(Action a) {
     switch (a) {
-        case Action::Up:       return "MOVE UP";
-        case Action::Down:     return "MOVE DOWN";
-        case Action::Left:     return "MOVE LEFT";
-        case Action::Right:    return "MOVE RIGHT";
+        case Action::Up:       return "UP";
+        case Action::Down:     return "DOWN";
+        case Action::Left:     return "LEFT";
+        case Action::Right:    return "RIGHT";
         case Action::AltUp:    return "ALT UP";
         case Action::AltDown:  return "ALT DOWN";
         case Action::AltLeft:  return "ALT LEFT";
