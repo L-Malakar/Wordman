@@ -106,11 +106,17 @@ void Player::setDirection(Direction d) {
 void Player::handleInput() {
     namespace K = sf::Keyboard;
 
+    // The steering keys come from the user's bindings; without them (m_binds
+    // == null) the built-in arrows + WASD are used.
+    auto held = [&](KeyBinds::Action a, K::Key fallback) {
+        return K::isKeyPressed(m_binds ? m_binds->key(a) : fallback);
+    };
+
     bool down[4] = {
-        K::isKeyPressed(K::Key::Up)    || K::isKeyPressed(K::Key::W),
-        K::isKeyPressed(K::Key::Down)  || K::isKeyPressed(K::Key::S),
-        K::isKeyPressed(K::Key::Left)  || K::isKeyPressed(K::Key::A),
-        K::isKeyPressed(K::Key::Right) || K::isKeyPressed(K::Key::D)
+        held(KeyBinds::Action::Up,    K::Key::Up)    || held(KeyBinds::Action::AltUp,    K::Key::W),
+        held(KeyBinds::Action::Down,  K::Key::Down)  || held(KeyBinds::Action::AltDown,  K::Key::S),
+        held(KeyBinds::Action::Left,  K::Key::Left)  || held(KeyBinds::Action::AltLeft,  K::Key::A),
+        held(KeyBinds::Action::Right, K::Key::Right) || held(KeyBinds::Action::AltRight, K::Key::D)
     };
     const Direction dirs[4] = {Direction::Up, Direction::Down, Direction::Left, Direction::Right};
 
