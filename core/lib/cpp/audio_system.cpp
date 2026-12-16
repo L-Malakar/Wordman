@@ -49,6 +49,21 @@ bool Audio::load(const std::string& dir) {
     return !m_tracks.empty();
 }
 
+bool Audio::loadMusic(const std::string& dir) {
+    std::string base = dir;
+    if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
+
+    bool any = false;
+    for (const char* n : {"music_menu", "music_spin", "music_pass"}) {
+        std::string path = base + n + ".ogg";
+        if (!std::ifstream(path)) continue;                  // music is optional: run without it
+        loadTrack(n, path, true);                            // loops while its screen is up
+        if (Track* t = find(n)) t->sound->setVolume(60.f);   // music sits under the sound effects
+        any = true;
+    }
+    return any;
+}
+
 Audio::Track* Audio::find(const std::string& name) const {
     auto it = m_tracks.find(name);
     return it == m_tracks.end() ? nullptr : it->second.get();
@@ -126,6 +141,23 @@ void Audio::updateBackground(bool enabled, bool eyes, bool frightened, int dotsL
     startBackground("siren_" + std::to_string(index + 1));
 }
 
+void Audio::updateMusic(bool enabled, const std::string& track) {
+    if (!enabled) {
+        if (!m_music.empty()) {                              // the menu is over: stop the music
+            if (Track* t = find(m_music)) t->sound->stop();
+            m_music.clear();
+        }
+        return;
+    }
+    if (m_music == track) return;                            // already playing this track
+    if (!m_music.empty())
+        if (Track* t = find(m_music)) t->sound->stop();
+    Track* t = find(track);
+    if (!t || !t->sound) { m_music.clear(); return; }        // file was missing: stay silent
+    m_music = track;
+    t->sound->play();
+}
+
 // ---------------------------------------------------------------- pause, stop, volume
 
 void Audio::update() {
@@ -166,6 +198,7 @@ void Audio::stopAll() {
     for (auto& entry : m_tracks)
         if (entry.second->sound) entry.second->sound->stop();
     m_bg.clear();
+    m_music.clear();
     m_pauseMode = false;
     m_pausedTracks.clear();
 }
