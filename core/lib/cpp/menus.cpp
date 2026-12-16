@@ -63,6 +63,7 @@ void Menus::buildPass(Panel& p, int level, int score) {
     p.addText(std::to_string(score), {112.f, 128.f}, kWhite);
     p.addButton(BtnNext, "NEXT LEVEL", {112.f, 172.f}, kBtn, 8.f, Panel::Icon::Play);
     p.addButton(BtnMenu, "MENU",       {112.f, 196.f}, kBtn, 8.f, Panel::Icon::Home);
+    p.addButton(BtnKeyBinds, "KEY BINDS", {112.f, 220.f}, kBtn, 8.f, Panel::Icon::Key);
 }
 
 void Menus::buildInfo(Panel& p) {
@@ -93,32 +94,37 @@ void Menus::buildInfo(Panel& p) {
     p.addButton(BtnBack, "BACK", {112.f, 242.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
-void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot) {
+void Menus::buildKeyBinds(Panel& p, const KeyBinds& binds, int rebindSlot, const std::string& note) {
     p.clear();
     p.setDim(235);
 
-    p.addText("KEY BINDS", {112.f, 26.f}, kYellow, 16.f);
-    p.addText("CLICK AN ACTION, THEN PRESS A KEY", {112.f, 48.f}, kCyan, 6.f);
-    p.addText("ESC CANCELS A REBIND",              {112.f, 58.f}, kWhite, 6.f);
+    p.addText("KEY BINDS", {112.f, 24.f}, kYellow, 16.f);
+    p.addText("CLICK AN ACTION, PRESS A KEY", {112.f, 44.f}, kCyan, 6.f);
+    p.addText(note.empty() ? "ESC CANCELS A REBIND" : note, {112.f, 54.f},
+              note.empty() ? kWhite : kRed, 6.f);
 
     static const Menus::Id ids[] = {BtnBindUp, BtnBindDown, BtnBindLeft, BtnBindRight,
                                     BtnBindAltUp, BtnBindAltDown, BtnBindAltLeft, BtnBindAltRight,
                                     BtnBindPause, BtnBindMute};
+    static const Menus::Id rst[] = {BtnBindRUp, BtnBindRDown, BtnBindRLeft, BtnBindRRight,
+                                    BtnBindRAUp, BtnBindRADown, BtnBindRALeft, BtnBindRARight,
+                                    BtnBindRPause, BtnBindRMute};
     static const KeyBinds::Action acts[] = {KeyBinds::Action::Up, KeyBinds::Action::Down,
                                             KeyBinds::Action::Left, KeyBinds::Action::Right,
                                             KeyBinds::Action::AltUp, KeyBinds::Action::AltDown,
                                             KeyBinds::Action::AltLeft, KeyBinds::Action::AltRight,
                                             KeyBinds::Action::Pause, KeyBinds::Action::Mute};
-    const sf::Vector2f sz(104.f, 14.f);
-    for (int i = 0; i < 10; ++i) {          // two columns of five
-        const float x = (i % 2 == 0) ? 56.f : 168.f;
-        const float y = 78.f + 18.f * (i / 2);
-        std::string label = std::string(KeyBinds::actionName(acts[i])) + ": ";
-        label += (rebindSlot == i) ? "PRESS A KEY" : KeyBinds::keyName(binds.key(acts[i]));
-        p.addButton(ids[i], label, {x, y}, sz, 6.f);
+    const sf::Vector2f sz(104.f, 13.f);
+    for (int i = 0; i < 10; ++i) {          // one row per action, reset arrow on the right
+        const float y = 66.f + 15.f * i;
+        std::string label = (rebindSlot == i) ? "PRESS A KEY"
+            : std::string(KeyBinds::actionName(acts[i])) + ": " + KeyBinds::keyName(binds.key(acts[i]));
+        p.addButton(ids[i], label, {63.f, y}, sz, 6.f);
+        if (!binds.isDefault(acts[i]))      // only customized actions get a reset arrow
+            p.addIconButton(rst[i], Panel::Icon::Restart, {124.f, y}, {14.f, 13.f});
     }
-    p.addButton(BtnBindsReset, "RESET DEFAULTS", {112.f, 172.f}, {120.f, 14.f}, 6.f, Panel::Icon::Restart);
-    p.addButton(BtnBack, "BACK", {112.f, 202.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
+    p.addButton(BtnBindsReset, "RESET DEFAULTS", {112.f, 216.f}, {120.f, 14.f}, 6.f, Panel::Icon::Restart);
+    p.addButton(BtnBack, "BACK", {112.f, 234.f}, {64.f, 14.f}, 8.f, Panel::Icon::Back);
 }
 
 void Menus::buildUninstallWarning(Panel& p) {
