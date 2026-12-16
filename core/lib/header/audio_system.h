@@ -20,12 +20,20 @@ public:
     // dir = folder with dot_1.mp3, siren_1.mp3 ... Missing files only print a warning.
     bool load(const std::string& dir);
 
+    // dir = folder with music_menu.ogg, music_spin.ogg, music_pass.ogg (CC0, see CREDITS.txt).
+    // Missing files only print a warning; the game runs fine without them.
+    bool loadMusic(const std::string& dir);
+
     void  play(Sfx sfx);                     // Sfx::Dot alternates dot_1 / dot_2 (waka-waka)
     float length(Sfx sfx) const;             // seconds (0 if the file is missing)
 
     // Background loop with arcade priority: eyes > power-up > siren.
     // Call every frame while playing; enabled=false silences the background.
     void updateBackground(bool enabled, bool eyes, bool frightened, int dotsLeft, int dotsTotal);
+
+    // Melodic music loop for the menu screens (title, slot machine, level clear).
+    // Call every frame; enabled=false just stops the track.
+    void updateMusic(bool enabled, const std::string& track);
 
     void update();                           // call every frame (starts the pause beat)
     void stopAll();
@@ -58,6 +66,7 @@ private:
 
     std::map<std::string, std::unique_ptr<Track>> m_tracks;
     std::string m_bg;                        // background loop that is playing now
+    std::string m_music;                     // menu music that is playing now
     bool  m_dotToggle = false;
     bool  m_pauseMode = false;
     bool  m_muted = false;
