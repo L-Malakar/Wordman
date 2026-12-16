@@ -288,6 +288,7 @@ static int gameMain()
 
     Audio& audio = Audio::get();
     audio.load("main/assets/audio/SFX");     // missing files only print a warning
+    audio.loadMusic("main/assets/audio/Music");   // menu loops (CC0, see Music/CREDITS.txt)
     bool paused = false;
     bool extraLifeGiven = false;
     bool  passVisible = false;            // the LEVEL CLEAR screen is showing
@@ -1172,6 +1173,16 @@ static int gameMain()
             audio.updateBackground(gameState == GameState::Playing,
                                    enemies.anyEaten(), enemies.anyFrightened(),
                                    eatSystem.foodLeft() + eatSystem.powerLeft(), totalDots);
+
+        // Melodic music on the menu screens: the title (+ its overlays), the
+        // slot machine and the LEVEL CLEAR screen. Gameplay keeps the arcade
+        // sirens instead, and the death / pause jingles stay on their own.
+        const bool musicOn = !paused && (gameState == GameState::Title ||
+                                         gameState == GameState::WordSpin ||
+                                         (gameState == GameState::LevelClear && passVisible));
+        audio.updateMusic(musicOn,
+                          gameState == GameState::WordSpin ? "music_spin"
+                          : (gameState == GameState::LevelClear ? "music_pass" : "music_menu"));
 
         hud.setScore(eatSystem.getScore());
         hud.setLives(lives > 0 ? lives - 1 : 0);   // icons show the extra lives
