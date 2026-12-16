@@ -23,7 +23,7 @@ public:
     static sf::Keyboard::Key defaultKey(Action a);      // the built-in key of one action
     bool isDefault(Action a) const { return key(a) == defaultKey(a); }   // for the per-row reset arrows
 
-    static const char* actionName(Action a);            // "MOVE UP", for the menu buttons
+    static const char* actionName(Action a);            // "UP", for the menu buttons
     static const char* actionTag(Action a);             // "up", for the keys file
     static const char* keyName(sf::Keyboard::Key k);    // "LEFT", "W", "P", "F11"
     static sf::Keyboard::Key keyFromName(const std::string& name);   // Unknown if not a known name
