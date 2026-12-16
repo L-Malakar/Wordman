@@ -43,6 +43,11 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   slider drew its percent text right under the track, exactly where the
   next button starts. The text now sits beside the slider on its own
   row — in the settings and the pause menu alike.
+- **The PAUSE and MUTE keys ignored the key binds.** Both keys were read
+  from a hardcoded P and M instead of the player's bindings, so after
+  rebinding them on the KEY BINDS screen the old keys kept working and
+  the new ones did nothing. Both actions now go through the bindings
+  (Esc is still reserved for menus and cannot be bound).
 
 ### Added
 
@@ -132,6 +137,19 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   screen, instead of also flashing the HUD volume indicator — the same
   behavior as the pause menu. While a Yes/No confirm is open, Esc only
   cancels the dialog; it no longer also unpauses the game.
+- **The ghost AI now plays by the original arcade rules.** The four
+  personalities (Blinky chases your tile, Pinky aims four tiles ahead,
+  Inky doubles the vector through Blinky, Clyde chickens out within eight
+  tiles), the scatter/chase schedule, house exit counters and frightened
+  randomness already matched the arcade — but Cruise Elroy, Blinky's
+  end-game speed-up, did not: from level 5 he ran at up to 105% of full
+  speed while Pac-Man tops out at 100%, and he kept that speed
+  immediately after you lost a life, which made late levels effectively
+  unwinnable. He now tops out at 100% — matching you, never passing you —
+  drops back to ghost speed at level 21+ (where even Pac-Man slows down),
+  and is on hold right after a death until you eat the first dot, exactly
+  like the original. The Elroy dot thresholds now follow the arcade table
+  as well (50/60/60/60 for levels 9-12, not 60/60/60/80).
 
 ## [0.1.1] — 2026-12-14
 
