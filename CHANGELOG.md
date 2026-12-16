@@ -93,6 +93,15 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   angle brackets / download / bug / plus / person on the ABOUT links, a
   trash bin on UNINSTALL, and a check or cross on the Yes/No screen.
   Buttons got a few pixels wider so text and icon never collide.
+- **Background music.** The menus used to be quiet — now the title screen
+  (and everything on it), the Word Finding slot machine and the LEVEL
+  CLEAR screen each loop their own chiptune track, while actual gameplay
+  keeps the arcade sirens. The three tracks are CC0 (public domain) works
+  from OpenGameArt — by Joth, SubspaceAudio (Juhani Junkala) and Wolfgang_
+  — credited with their source links in `main/assets/audio/Music/CREDITS.txt`.
+  They were re-encoded to OGG Vorbis with the silence trimmed so they loop
+  tightly, play at 60% of the sound volume so the effects stay on top, and
+  the game runs fine when the folder is missing.
 - **UI sound effects.** Until now only the arcade events made noise — every
   menu was silent, a button press gave no feedback at all. Every button
   now answers with a short click; BACK / CANCEL, and Esc or gamepad-B
