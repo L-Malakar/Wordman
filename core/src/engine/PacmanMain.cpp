@@ -821,12 +821,13 @@ static int gameMain()
                     { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings();
                       audio.play(Sfx::Click); }        // same answer as the FULLSCREEN button
                 if (!rebindConsumed &&
-                    key->code == sf::Keyboard::Key::P && gameState == GameState::Playing && !showQuitConfirm) {
+                    binds.is(KeyBinds::Action::Pause, key->code) &&
+                    gameState == GameState::Playing && !showQuitConfirm) {
                     paused = !paused;
                     audio.setPaused(paused);
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 }
-                if (!rebindConsumed && key->code == sf::Keyboard::Key::M) {
+                if (!rebindConsumed && binds.is(KeyBinds::Action::Mute, key->code)) {
                     audio.toggleMute();
                     refreshSettings();
                     if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume itself
