@@ -26,17 +26,20 @@ bool Audio::load(const std::string& dir) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
-    struct Item { const char* name; bool loop; };
+    struct Item { const char* name; bool loop; const char* ext; };
     const Item items[] = {
-        {"dot_1", false},   {"dot_2", false},     {"eat_ghost", false}, {"extra_life", false},
-        {"eyes", true},     {"fruit", false},     {"game_start", false}, {"death", false},
-        {"pause", false},   {"pause_beat", true}, {"power_up", true},
-        {"siren_1", true},  {"siren_2", true},    {"siren_3", true},
-        {"siren_4", true},  {"siren_5", true}
+        {"dot_1", false, ".mp3"},   {"dot_2", false, ".mp3"},     {"eat_ghost", false, ".mp3"}, {"extra_life", false, ".mp3"},
+        {"eyes", true, ".mp3"},     {"fruit", false, ".mp3"},     {"game_start", false, ".mp3"}, {"death", false, ".mp3"},
+        {"pause", false, ".mp3"},   {"pause_beat", true, ".mp3"}, {"power_up", true, ".mp3"},
+        {"siren_1", true, ".mp3"},  {"siren_2", true, ".mp3"},    {"siren_3", true, ".mp3"},
+        {"siren_4", true, ".mp3"},  {"siren_5", true, ".mp3"},
+        // the UI answers are tiny generated wavs
+        {"ui_click", false, ".wav"},   {"ui_back", false, ".wav"}, {"ui_confirm", false, ".wav"},
+        {"ui_error", false, ".wav"},   {"ui_move", false, ".wav"}
     };
 
     for (const Item& it : items) {
-        std::string path = base + it.name + ".mp3";
+        std::string path = base + it.name + it.ext;
         std::string n = it.name;
         // siren_4 / siren_5 are optional: skip quietly when the files are not there
         if ((n == "siren_4" || n == "siren_5") && !std::ifstream(path)) continue;
@@ -60,6 +63,11 @@ static const char* sfxName(Sfx s, bool dotFirst) {
         case Sfx::ExtraLife: return "extra_life";
         case Sfx::GameStart: return "game_start";
         case Sfx::Pause:     return "pause";
+        case Sfx::Click:     return "ui_click";
+        case Sfx::Back:      return "ui_back";
+        case Sfx::Confirm:   return "ui_confirm";
+        case Sfx::Error:     return "ui_error";
+        case Sfx::Nav:       return "ui_move";
     }
     return "";
 }
