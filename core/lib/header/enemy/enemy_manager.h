@@ -27,8 +27,8 @@ public:
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
 
     void reset();                                          // everyone back to the start
-    void markNewLevel() { m_afterDeath = false; m_counterBase = 0; }
-    void markDeath(int dotsEaten) { m_afterDeath = true; m_counterBase = dotsEaten; }
+    void markNewLevel() { m_afterDeath = false; m_counterBase = 0; m_elroyHold = false; }
+    void markDeath(int dotsEaten) { m_afterDeath = true; m_counterBase = dotsEaten; m_elroyHold = true; }
 
     // Call every frame: speeds, scatter/chase timing and Blinky's speed-up for this level
     void setDifficulty(int level, const LevelConfig& cfg, float topSpeed, int dotsLeft);
@@ -75,5 +75,6 @@ private:
     int   m_lastDots = 0;
     float m_idleTimer = 0.f;    // time since the last dot was eaten
     bool  m_afterDeath = false; // after a death, ghosts use a separate dot counter
+    bool  m_elroyHold = false;  // after a death, Cruise Elroy waits for the first dot (arcade rule)
     int   m_counterBase = 0;
 };
