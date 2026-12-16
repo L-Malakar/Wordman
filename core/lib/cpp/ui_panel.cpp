@@ -258,6 +258,17 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
         "..XXXXX..",
         "........."
     };
+    static const char* kKey[9] = {                   // little keyboard for KEY BINDS
+        ".........",
+        ".XXXXXXX.",
+        "X.X.X.X.X",
+        "X..XXX..X",
+        "X.......X",
+        ".XXXXXXX.",
+        ".........",
+        ".........",
+        "........."
+    };
     static const char* kPlay[9] = {                  // right-pointing triangle
         "X........",
         "XX.......",
@@ -437,6 +448,7 @@ static const char* const* glyphBitmap(Panel::Icon icon) {
     switch (icon) {
         case Panel::Icon::Gear:     return kGear;
         case Panel::Icon::Info:     return kInfo;
+        case Panel::Icon::Key:      return kKey;
         case Panel::Icon::Play:     return kPlay;
         case Panel::Icon::Power:    return kPower;
         case Panel::Icon::Restart:  return kRestart;
