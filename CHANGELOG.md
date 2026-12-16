@@ -93,6 +93,18 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   angle brackets / download / bug / plus / person on the ABOUT links, a
   trash bin on UNINSTALL, and a check or cross on the Yes/No screen.
   Buttons got a few pixels wider so text and icon never collide.
+- **UI sound effects.** Until now only the arcade events made noise — every
+  menu was silent, a button press gave no feedback at all. Every button
+  now answers with a short click; BACK / CANCEL, and Esc or gamepad-B
+  closing a screen, play a falling tone; YES on a confirmation chimes;
+  and a refusal buzzes: a rebind key that is already in use, a wrong
+  letter in Word Finding, PLAY WORD while the reels still spin. Moving
+  the menu highlight and each volume step (keys, gamepad, mouse wheel)
+  tick quietly, F11 / Alt+Enter answers like the FULLSCREEN button, a
+  captured rebind key clicks home, and canceling a rebind falls back.
+  The five sounds are tiny generated WAVs
+  (`main/assets/audio/SFX/ui_*.wav`) and follow the same volume and mute
+  settings as the game itself.
 
 ### Changed
 
