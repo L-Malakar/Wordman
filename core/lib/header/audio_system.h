@@ -6,8 +6,9 @@
 #include <string>
 #include <vector>
 
-// One-shot sounds
-enum class Sfx { Dot, EatGhost, Fruit, Death, ExtraLife, GameStart, Pause };
+// One-shot sounds. Dot..Pause are the arcade game sounds; Click..Nav are the
+// little UI answers (button press, back, confirm, refused, highlight move).
+enum class Sfx { Dot, EatGhost, Fruit, Death, ExtraLife, GameStart, Pause, Click, Back, Confirm, Error, Nav };
 
 // Global sound system. Use it from anywhere:  Audio::get().play(Sfx::Fruit);
 class Audio {
