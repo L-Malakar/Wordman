@@ -1,0 +1,16 @@
+The three background music tracks in this folder are CC0 (public domain)
+works from OpenGameArt.org — free to use for any purpose, no license or
+attribution required. We credit the artists anyway, because it is right:
+
+music_menu.ogg   "8Bit Title Screen"                    by Joth
+music_spin.ogg   "Stage Select"                         by SubspaceAudio (Juhani Junkala)
+                 (from the "4 Chiptunes (Adventure)" pack)
+music_pass.ogg   "8-Bit Victory Loop"                   by Wolfgang_
+
+Sources (all published under CC0):
+https://opengameart.org/content/8bit-title-screen
+https://opengameart.org/content/4-chiptunes-adventure
+https://opengameart.org/content/8-bit-victory-loop
+
+Downloaded 2026-12-16 and re-encoded to OGG Vorbis; leading and trailing
+silence was trimmed so the tracks loop tightly.
