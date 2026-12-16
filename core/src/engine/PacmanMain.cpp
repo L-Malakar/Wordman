@@ -329,15 +329,17 @@ static int gameMain()
     };     // the "Do you want to exit?" screen is showing
 
     bool showKeyBinds = false;        // the KEY BINDS screen is showing
+    bool bindsFromPass = false;       // the KEY BINDS screen was opened from the pass menu
     int  rebindSlot = -1;             // action waiting for its new key (-1 = none)
     bool uninstallWarned = false;     // the uninstall warning was read once (the next YES really uninstalls)
+    std::string bindNote;             // red note under the binds title ("... IS ALREADY USED FOR ...")
 
     KeyBinds binds;                   // the player's keyboard bindings
     const std::string keysPath = "main/Data/User_data/keys.txt";
     binds.load(keysPath);             // missing file = the built-in arrows / WASD / P / M
     player.setBinds(&binds);          // the steering keys follow the settings
     auto rebuildBinds = [&]() {       // rebuild the screen after a bind changed
-        if (showKeyBinds) Menus::buildKeyBinds(keyBindsPanel, binds, rebindSlot);
+        if (showKeyBinds) Menus::buildKeyBinds(keyBindsPanel, binds, rebindSlot, bindNote);
     };
 
     WordMode wordMode;
@@ -437,11 +439,25 @@ static int gameMain()
     const Menus::Id bindIds[] = {Menus::BtnBindUp, Menus::BtnBindDown, Menus::BtnBindLeft, Menus::BtnBindRight,
                                  Menus::BtnBindAltUp, Menus::BtnBindAltDown, Menus::BtnBindAltLeft, Menus::BtnBindAltRight,
                                  Menus::BtnBindPause, Menus::BtnBindMute};
+    const Menus::Id bindRstIds[] = {Menus::BtnBindRUp, Menus::BtnBindRDown, Menus::BtnBindRLeft, Menus::BtnBindRRight,
+                                    Menus::BtnBindRAUp, Menus::BtnBindRADown, Menus::BtnBindRALeft, Menus::BtnBindRARight,
+                                    Menus::BtnBindRPause, Menus::BtnBindRMute};
 
     auto onButton = [&](int id) {
         for (int i = 0; i < 10; ++i)
+            if (id == bindRstIds[i]) {           // the little arrow: put just this action back to default
+                const KeyBinds::Action a = static_cast<KeyBinds::Action>(i);
+                binds.set(a, KeyBinds::defaultKey(a));
+                binds.save(keysPath);
+                if (rebindSlot == i) rebindSlot = -1;
+                bindNote.clear();
+                rebuildBinds();
+                return;
+            }
+        for (int i = 0; i < 10; ++i)
             if (id == bindIds[i]) {              // a bind slot was clicked: listen for the new key
                 rebindSlot = i;
+                bindNote.clear();
                 rebuildBinds();
                 return;
             }
@@ -555,6 +571,12 @@ static int gameMain()
                                   L"/SILENT", nullptr, SW_SHOWNORMAL);
 #endif
                     window.close();
+                } else if (confirmWhat == 5) {         // confirmed: arrows, WASD, P, M again
+                    binds.resetDefaults();
+                    binds.save(keysPath);
+                    rebindSlot = -1;
+                    bindNote.clear();
+                    rebuildBinds();                    // showKeyBinds is still on — the binds screen returns
                 } else {
                     window.close();
                 }
@@ -564,16 +586,17 @@ static int gameMain()
             case Menus::BtnAbout:  showAbout = true; break;
             case Menus::BtnAboutBack: showAbout = false; break;
             case Menus::BtnKeyBinds:
-                showKeyBinds = true;                   // the rebind screen, from the settings
+                showKeyBinds = true;                   // the rebind screen — from settings or mid-game
                 showSettings = false;
+                bindsFromPass = (gameState == GameState::LevelClear && passVisible);
                 rebindSlot = -1;
-                Menus::buildKeyBinds(keyBindsPanel, binds, rebindSlot);
+                bindNote.clear();
+                rebuildBinds();
                 break;
             case Menus::BtnBindsReset:
-                binds.resetDefaults();                 // arrows, WASD, P, M again
-                binds.save(keysPath);
-                rebindSlot = -1;
-                rebuildBinds();
+                showQuitConfirm = true;                // ask first: every custom key goes back to default
+                confirmWhat = 5;
+                Menus::buildConfirm(quitPanel, "RESET ALL", "BINDS?");
                 break;
             case Menus::BtnAboutSrc:  openUrl("https://github.com/L-Malakar/Wordman"); break;
             case Menus::BtnAboutZip:  openUrl("https://github.com/L-Malakar/Wordman/archive/refs/heads/main.zip"); break;
@@ -587,9 +610,11 @@ static int gameMain()
                     Menus::buildModeSelect(modePanel, false);
                 } else {
                     const bool fromBinds = showKeyBinds;
+                    const bool backToPass = bindsFromPass;
                     showInfo = false; showModeSelect = false; modeComingSoon = false; showSettings = false; showKeyBinds = false;
-                    if (fromBinds) {                   // the binds screen returns to the settings
-                        showSettings = true;
+                    bindsFromPass = false;
+                    if (fromBinds && !backToPass) {    // the binds screen returns to the settings;
+                        showSettings = true;           // opened from the pass menu, it just closes there
                         scoresCleared = false;
                         Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
                     }
@@ -654,8 +679,10 @@ static int gameMain()
 
     auto menuBack = [&]() {                  // B: one step back
         if (showQuitConfirm)      showQuitConfirm = false;
-        else if (showKeyBinds)    { showKeyBinds = false; showSettings = true; scoresCleared = false;
-                                    Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall); }
+        else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
+                                    showKeyBinds = false; bindsFromPass = false;
+                                    if (!backToPass) { showSettings = true; scoresCleared = false;
+                                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall); } }
         else if (showSettings)    showSettings = false;
         else if (showWordSlot)    onButton(Menus::BtnBack);
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
@@ -722,8 +749,17 @@ static int gameMain()
                     if (key->code == sf::Keyboard::Key::Escape) {    // Esc is reserved: cancel the rebind
                         rebindSlot = -1;
                     } else if (key->code != sf::Keyboard::Key::Unknown) {
-                        binds.set(static_cast<KeyBinds::Action>(rebindSlot), key->code);
-                        binds.save(keysPath);                        // the choice survives a restart
+                        int clash = -1;                  // one key, one job: refuse duplicates
+                        for (int j = 0; j < KeyBinds::ACTION_COUNT; ++j)
+                            if (j != rebindSlot && binds.is(static_cast<KeyBinds::Action>(j), key->code)) clash = j;
+                        if (clash >= 0) {
+                            bindNote = std::string(KeyBinds::keyName(key->code)) + " IS ALREADY USED FOR "
+                                     + KeyBinds::actionName(static_cast<KeyBinds::Action>(clash));
+                        } else {
+                            binds.set(static_cast<KeyBinds::Action>(rebindSlot), key->code);
+                            binds.save(keysPath);        // the choice survives a restart
+                            bindNote.clear();
+                        }
                         rebindSlot = -1;
                     }
                     rebuildBinds();
@@ -795,10 +831,14 @@ static int gameMain()
                     }
                     if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
                     if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed) {
-                        showKeyBinds = false;          // Esc leaves the binds screen for the settings
-                        showSettings = true;
-                        scoresCleared = false;
-                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                        const bool backToPass = bindsFromPass;
+                        showKeyBinds = false;          // Esc leaves the binds screen where it came from
+                        bindsFromPass = false;
+                        if (!backToPass) {
+                            showSettings = true;
+                            scoresCleared = false;
+                            Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                        }
                         escConsumed = true;
                     }
                     if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
@@ -1244,9 +1284,10 @@ static int gameMain()
         else if (gameState == GameState::Playing)                  hudPanel.draw(window);
         else if (gameState == GameState::DeathScreen)              deathPanel.draw(window);
         else if (gameState == GameState::LevelClear && passVisible) passPanel.draw(window);
+        if (showKeyBinds) keyBindsPanel.draw(window);          // opened from the pass menu, over the level screen
         if (showQuitConfirm) quitPanel.draw(window);
         if (wordModeActive) wordMode.drawWordBar(window);
-        if (volumeToast > 0.f && !paused && !showSettings)
+        if (volumeToast > 0.f && !paused && !showSettings && !showKeyBinds)
             hudPanel.drawVolumeToast(window, audio.volume() / 100.f, audio.muted());
         hud.draw(window);
         window.display();
