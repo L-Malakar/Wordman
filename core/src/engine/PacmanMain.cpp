@@ -17,6 +17,7 @@
 #include <string>
 #include "ui_panel.h"
 #include "menus.h"
+#include "key_binds.h"
 #include "slot_machine.h"
 #include <filesystem>
 #include "word_mode.h"
@@ -301,8 +302,8 @@ static int gameMain()
     // Menu screens (buttons are clickable with the mouse)
     if (!Panel::loadFont("main/assets/TxT/PressStart2P-Regular.ttf"))
         return 1;
-    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel;
-    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel})
+    Panel titlePanel, hudPanel, pausePanel, deathPanel, passPanel, infoPanel, modePanel, slotPanel, spinPanel, quitPanel, settingsPanel, aboutPanel, keyBindsPanel;
+    for (Panel* p : {&titlePanel, &hudPanel, &pausePanel, &deathPanel, &passPanel, &infoPanel, &modePanel, &slotPanel, &spinPanel, &quitPanel, &settingsPanel, &aboutPanel, &keyBindsPanel})
         p->setTransform(gameMap.getPosition(), gameMap.getScale());
     Menus::buildTitle(titlePanel);
     Menus::buildHudButtons(hudPanel);
@@ -326,6 +327,18 @@ static int gameMain()
     auto refreshSettings = [&]() {    // rebuild it after the volume or mute changed
         if (showSettings) Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
     };     // the "Do you want to exit?" screen is showing
+
+    bool showKeyBinds = false;        // the KEY BINDS screen is showing
+    int  rebindSlot = -1;             // action waiting for its new key (-1 = none)
+    bool uninstallWarned = false;     // the uninstall warning was read once (the next YES really uninstalls)
+
+    KeyBinds binds;                   // the player's keyboard bindings
+    const std::string keysPath = "main/Data/User_data/keys.txt";
+    binds.load(keysPath);             // missing file = the built-in arrows / WASD / P / M
+    player.setBinds(&binds);          // the steering keys follow the settings
+    auto rebuildBinds = [&]() {       // rebuild the screen after a bind changed
+        if (showKeyBinds) Menus::buildKeyBinds(keyBindsPanel, binds, rebindSlot);
+    };
 
     WordMode wordMode;
     if (!wordMode.load("main/assets/TxT/PressStart2P-Regular.ttf"))
@@ -420,7 +433,18 @@ static int gameMain()
         refreshSettings();
     };
 
+    // The KEY BINDS buttons: one per keyboard action, in menu order
+    const Menus::Id bindIds[] = {Menus::BtnBindUp, Menus::BtnBindDown, Menus::BtnBindLeft, Menus::BtnBindRight,
+                                 Menus::BtnBindAltUp, Menus::BtnBindAltDown, Menus::BtnBindAltLeft, Menus::BtnBindAltRight,
+                                 Menus::BtnBindPause, Menus::BtnBindMute};
+
     auto onButton = [&](int id) {
+        for (int i = 0; i < 10; ++i)
+            if (id == bindIds[i]) {              // a bind slot was clicked: listen for the new key
+                rebindSlot = i;
+                rebuildBinds();
+                return;
+            }
         switch (id) {
             case Menus::BtnPlay:
                 showModeSelect = true;                 // choose Classic or Word Finding first
@@ -494,13 +518,18 @@ static int gameMain()
                 Menus::buildConfirm(quitPanel, "RESET ALL", "SCORES?");
                 break;
             case Menus::BtnUninstall:
-                showQuitConfirm = true;                // ask first: the game would remove itself
+                showQuitConfirm = true;                // first the warning, then the Yes/No question
                 confirmWhat = 4;
-                Menus::buildConfirm(quitPanel, "UNINSTALL", "WORD-MAN?");
+                uninstallWarned = false;
+                Menus::buildUninstallWarning(quitPanel);
                 break;
             case Menus::BtnQuitYes:
                 showQuitConfirm = false;
-                if (confirmWhat == 1) {                // confirmed: restart the run from level 1
+                if (confirmWhat == 4 && !uninstallWarned) {    // the warning was read: now ask for real
+                    uninstallWarned = true;
+                    showQuitConfirm = true;
+                    Menus::buildConfirm(quitPanel, "UNINSTALL", "WORD-MAN?");
+                } else if (confirmWhat == 1) {                // confirmed: restart the run from level 1
                     setPausedState(false);
                     wantSpin = wordModeActive;
                     wordRoundNeeded = true;
@@ -514,7 +543,10 @@ static int gameMain()
                     std::error_code ec;
                     std::filesystem::remove("main/Data/User_data/highscore.txt", ec);
                     std::filesystem::remove("main/Data/User_data/highscore_word.txt", ec);
-                    hud.setHighScore(0);
+                    hud.setScore(0);                   // the 1UP score shows 00 again, instantly
+                    hud.setHighScore(0);               // and the HUD cannot resurrect an old value:
+                                                       // loadHighScore() zeroes itself when the file
+                                                       // is missing, so a wipe is always a wipe
                     scoresCleared = true;
                     refreshSettings();
                 } else if (confirmWhat == 4) {         // confirmed: run the installer's uninstaller and exit
@@ -531,6 +563,18 @@ static int gameMain()
             case Menus::BtnInfo:   showInfo = true;  break;
             case Menus::BtnAbout:  showAbout = true; break;
             case Menus::BtnAboutBack: showAbout = false; break;
+            case Menus::BtnKeyBinds:
+                showKeyBinds = true;                   // the rebind screen, from the settings
+                showSettings = false;
+                rebindSlot = -1;
+                Menus::buildKeyBinds(keyBindsPanel, binds, rebindSlot);
+                break;
+            case Menus::BtnBindsReset:
+                binds.resetDefaults();                 // arrows, WASD, P, M again
+                binds.save(keysPath);
+                rebindSlot = -1;
+                rebuildBinds();
+                break;
             case Menus::BtnAboutSrc:  openUrl("https://github.com/L-Malakar/Wordman"); break;
             case Menus::BtnAboutZip:  openUrl("https://github.com/L-Malakar/Wordman/archive/refs/heads/main.zip"); break;
             case Menus::BtnAboutBug:  openUrl("https://github.com/L-Malakar/Wordman/issues/new?template=bug_report.yml"); break;
@@ -542,7 +586,13 @@ static int gameMain()
                     modeComingSoon = false;
                     Menus::buildModeSelect(modePanel, false);
                 } else {
-                    showInfo = false; showModeSelect = false; modeComingSoon = false; showSettings = false;
+                    const bool fromBinds = showKeyBinds;
+                    showInfo = false; showModeSelect = false; modeComingSoon = false; showSettings = false; showKeyBinds = false;
+                    if (fromBinds) {                   // the binds screen returns to the settings
+                        showSettings = true;
+                        scoresCleared = false;
+                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                    }
                 }
                 break;
             case Menus::BtnPause:  if (gameState == GameState::Playing) setPausedState(true); break;
@@ -559,6 +609,7 @@ static int gameMain()
     // The screen that receives mouse clicks right now
     auto activePanel = [&]() -> Panel* {
         if (showQuitConfirm) return &quitPanel;
+        if (showKeyBinds) return &keyBindsPanel;
         if (showSettings) return &settingsPanel;
         if (showAbout) return &aboutPanel;
         if (paused) return &pausePanel;
@@ -603,6 +654,8 @@ static int gameMain()
 
     auto menuBack = [&]() {                  // B: one step back
         if (showQuitConfirm)      showQuitConfirm = false;
+        else if (showKeyBinds)    { showKeyBinds = false; showSettings = true; scoresCleared = false;
+                                    Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall); }
         else if (showSettings)    showSettings = false;
         else if (showWordSlot)    onButton(Menus::BtnBack);
         else if (showModeSelect)  { showModeSelect = false; modeComingSoon = false; }
@@ -661,6 +714,20 @@ static int gameMain()
                 onButton(Menus::BtnQuit);
 
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                // KEY BINDS: while a slot waits for its new key, that key is captured
+                // here and nothing else on this screen reacts to it
+                bool rebindConsumed = false;
+                if (showKeyBinds && rebindSlot >= 0) {
+                    rebindConsumed = true;
+                    if (key->code == sf::Keyboard::Key::Escape) {    // Esc is reserved: cancel the rebind
+                        rebindSlot = -1;
+                    } else if (key->code != sf::Keyboard::Key::Unknown) {
+                        binds.set(static_cast<KeyBinds::Action>(rebindSlot), key->code);
+                        binds.save(keysPath);                        // the choice survives a restart
+                        rebindSlot = -1;
+                    }
+                    rebuildBinds();
+                }
                 if (gameState == GameState::WordSpin &&
                     (key->code == sf::Keyboard::Key::Enter || key->code == sf::Keyboard::Key::Space ||
                      key->code == sf::Keyboard::Key::Escape))
@@ -670,7 +737,7 @@ static int gameMain()
                 bool enterConsumed = false;
                 {
                     Panel* nav = activePanel();
-                    if (nav == &hudPanel) nav = nullptr;      // while playing the arrows steer Pac-Man
+                    if (nav == &hudPanel || rebindConsumed) nav = nullptr;   // playing steers Pac-Man; rebinding captures the key
                     if (nav) {
                         using NavKey = sf::Keyboard::Key;
                         const bool left  = key->code == NavKey::Left;
@@ -690,22 +757,24 @@ static int gameMain()
                         }
                     }
                 }
-                if (key->code == sf::Keyboard::Key::F11 ||
-                    (key->code == sf::Keyboard::Key::Enter && key->alt))
+                if (!rebindConsumed &&
+                    (key->code == sf::Keyboard::Key::F11 ||
+                     (key->code == sf::Keyboard::Key::Enter && key->alt)))
                     { setFullscreen(!fullscreen); autoFullscreen = fullscreen; refreshSettings(); }
-                if (key->code == sf::Keyboard::Key::P && gameState == GameState::Playing && !showQuitConfirm) {
+                if (!rebindConsumed &&
+                    key->code == sf::Keyboard::Key::P && gameState == GameState::Playing && !showQuitConfirm) {
                     paused = !paused;
                     audio.setPaused(paused);
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 }
-                if (key->code == sf::Keyboard::Key::M) {
+                if (!rebindConsumed && key->code == sf::Keyboard::Key::M) {
                     audio.toggleMute();
                     refreshSettings();
                     if (!showSettings) volumeToast = 1.5f;   // the settings screen shows the volume itself
                     if (paused) Menus::buildPause(pausePanel, audio.volume() / 100.f, audio.muted());
                 }
-                if (key->code == sf::Keyboard::Key::Hyphen || key->code == sf::Keyboard::Key::Subtract) changeVolume(-5.f);
-                if (key->code == sf::Keyboard::Key::Equal  || key->code == sf::Keyboard::Key::Add)      changeVolume(5.f);
+                if (!rebindConsumed && (key->code == sf::Keyboard::Key::Hyphen || key->code == sf::Keyboard::Key::Subtract)) changeVolume(-5.f);
+                if (!rebindConsumed && (key->code == sf::Keyboard::Key::Equal  || key->code == sf::Keyboard::Key::Add))      changeVolume(5.f);
                 if (gameState == GameState::Title && showModeSelect && startLock <= 0.f && !enterConsumed) {
                     if (key->code == sf::Keyboard::Key::Enter && !key->alt) classicRequested = true;
                     if (key->code == sf::Keyboard::Key::Escape) { showModeSelect = false; modeComingSoon = false; }
@@ -725,6 +794,13 @@ static int gameMain()
                         escConsumed = true;
                     }
                     if (key->code == sf::Keyboard::Key::Escape && showSettings) showSettings = false;
+                    if (key->code == sf::Keyboard::Key::Escape && showKeyBinds && !rebindConsumed) {
+                        showKeyBinds = false;          // Esc leaves the binds screen for the settings
+                        showSettings = true;
+                        scoresCleared = false;
+                        Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
+                        escConsumed = true;
+                    }
                     if (key->code == sf::Keyboard::Key::Escape && showInfo) showInfo = false;
                     if (key->code == sf::Keyboard::Key::Escape && showAbout) showAbout = false;
                     if (key->code == sf::Keyboard::Key::Escape && !escConsumed) {
@@ -1028,7 +1104,7 @@ static int gameMain()
         // Hide the pointer while the game is running (no menu on screen);
         // it shows again for a moment whenever the mouse moves
         {
-            const bool menuUp = showQuitConfirm || showSettings || paused || showInfo ||
+            const bool menuUp = showQuitConfirm || showKeyBinds || showSettings || paused || showInfo ||
                                 showAbout || showModeSelect || showWordSlot ||
                                 gameState == GameState::Title || gameState == GameState::DeathScreen ||
                                 gameState == GameState::WordSpin ||
@@ -1104,7 +1180,7 @@ static int gameMain()
                     Menus::buildWordSlot(slotPanel, true, static_cast<int>(slot.word().size()));
                 }
             }
-            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings &&
+            if (title.startRequested() && startLock <= 0.f && !showModeSelect && !showInfo && !showAbout && !showWordSlot && !showQuitConfirm && !showSettings && !showKeyBinds &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LAlt) &&
                 !sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RAlt)) {
                 showModeSelect = true;                         // choose a mode first
@@ -1139,6 +1215,7 @@ static int gameMain()
                 if (showWordSlot) { slot.draw(window); slotPanel.draw(window); }
                 else if (showModeSelect) modePanel.draw(window);
                 else if (showSettings) settingsPanel.draw(window);
+                else if (showKeyBinds) keyBindsPanel.draw(window);
                 else if (showInfo) infoPanel.draw(window);
                 else if (showAbout) aboutPanel.draw(window);
                 else          titlePanel.draw(window);
