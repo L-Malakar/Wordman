@@ -33,6 +33,12 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
   never built, so clicking ABOUT only dimmed the screen while every other
   button vanished. The page is now built at startup and renders like the
   INFO page; every link on it works.
+- **RESET SCORES did not always reset what it said.** The wipe removed the
+  two high-score files and zeroed the high-score counter, but the HUD's
+  current score was left standing, and a later mode switch could reload a
+  stale value when the file read came back empty. The reset now zeroes
+  both HUD numbers instantly, and loading a missing file means "no high
+  score" — a wipe is a wipe, every time.
 
 ### Added
 
@@ -58,9 +64,18 @@ Bug-fix release from a full pass over the C++ code, plus several new features.
 - **UNINSTALL in the settings screen — but only when it makes sense.** If
   the game was set up with the installer, its uninstaller
   (`unins000.exe`) sits next to the exe, and settings shows an UNINSTALL
-  button. It asks for confirmation first, then starts the standard
-  Windows uninstaller and closes the game. Portable zip copies show
-  nothing.
+  button. A warning screen comes first (the game folder will be deleted
+  and there is no way back; only the saves in `User_data` are kept),
+  then the Yes/No question, and on YES the standard Windows uninstaller
+  starts while the game closes. Portable zip copies show nothing.
+- **KEY BINDS screen in the settings.** SETTINGS now has a KEY BINDS
+  button that opens a rebind menu like any other game: ten actions (the
+  four steering keys and their WASD alternates, PAUSE and MUTE) each
+  show their current key — click one, press a key, done. ESC cancels a
+  rebind, RESET DEFAULTS restores arrows / WASD / P / M, and the choices
+  are saved to `main/Data/User_data/keys.txt` so they survive a restart.
+  The steering follows the bindings in game; Esc stays reserved for the
+  menus (it cannot be bound), and fullscreen stays on F11 / Alt+Enter.
 - **Icons on the menu buttons.** Every text button now carries a small
   pixel-art glyph in the same style as the settings gear — play triangles
   on PLAY / RESUME / NEXT, the exit symbol on QUIT, an arrow on BACK, a
