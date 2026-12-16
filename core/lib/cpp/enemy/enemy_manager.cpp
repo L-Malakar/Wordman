@@ -32,10 +32,14 @@ void EnemyManager::setDifficulty(int level, const LevelConfig& cfg, float topSpe
     for (Ghost* g : m_ghosts)
         g->setSpeeds(cfg.ghostSpeed * topSpeed, cfg.ghostTunnelSpeed * topSpeed, cfg.ghostFrightSpeed * topSpeed);
 
-    // Blinky speeds up (and stops retreating) when few dots are left
+    // Blinky speeds up (and stops retreating) when few dots are left.
+    // Like the arcade, the speed-up is on hold right after a death until
+    // Pac-Man has eaten a dot again.
     float elroy = 0.f;
-    if (dotsLeft <= cfg.elroy2Dots)      elroy = cfg.elroy2Speed * topSpeed;
-    else if (dotsLeft <= cfg.elroy1Dots) elroy = cfg.elroy1Speed * topSpeed;
+    if (!m_elroyHold) {
+        if (dotsLeft <= cfg.elroy2Dots)      elroy = cfg.elroy2Speed * topSpeed;
+        else if (dotsLeft <= cfg.elroy1Dots) elroy = cfg.elroy1Speed * topSpeed;
+    }
     m_blinky.setElroy(elroy);
 }
 
@@ -57,6 +61,8 @@ void EnemyManager::hideEaten(bool hide) {
 EnemyResult EnemyManager::update(float dt, sf::Vector2f playerWindowPos, int playerDir, int dotsEaten) {
     EnemyResult result;
     sf::Vector2f playerMap = (playerWindowPos - m_origin) / m_scale;
+
+    if (m_elroyHold && dotsEaten > m_counterBase) m_elroyHold = false;   // first dot after a death
 
     // 1. Scared mode, or the scatter/chase schedule (which pauses while scared)
     if (m_frightTimer > 0.f) {
