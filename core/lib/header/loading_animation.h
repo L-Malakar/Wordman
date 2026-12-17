@@ -14,7 +14,7 @@ public:
     LoadingAnimation(const LoadingAnimation&) = delete;
     LoadingAnimation& operator=(const LoadingAnimation&) = delete;
 
-    // gameDir = "main/assets/graphic/game" (needs Pac-man/ and Blinky/ inside)
+    // gameDir = "main/assets/graphic/game" (needs Pac-man/ and enemy/ inside)
     bool load(const std::string& gameDir);
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
 
