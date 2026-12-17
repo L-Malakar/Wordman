@@ -81,6 +81,13 @@ by code that builds it, and every structural duplicate is gone.
   `[Ghost] Cannot open`. It now loads the shared
   `enemy/enemy_side.gif`, mirrors it to face right and recolors the body
   per ghost — exactly what the in-game `Ghost` class already does.
+- **The installer still called itself Word-Man 0.1.2** — `AppVersion`,
+  `UninstallDisplayName` and `OutputBaseFilename` were hardcoded in
+  `wordman.iss`, so a release shipped `Wordman_v0.1.3-windows-x64.zip`
+  next to a `Wordman_v0.1.2-setup.exe`. The version now comes from
+  `core/lib/header/version.h` (CI passes it to Inno Setup as
+  `/DAppVersion=$VER`), one source for every artifact name; the bug-report
+  version dropdown and SECURITY.md list 0.1.3 too.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
