@@ -116,6 +116,11 @@ Wordman/
 │   │       └── sound_settings.txt     # volume and mute
 │   └── assets/
 │       ├── audio/
+│       │   ├── Music/                    # CC0 loops, stereo Vorbis q3 (see CREDITS.txt)
+│       │   │   ├── music_menu.ogg        # menu loop
+│       │   │   ├── music_spin.ogg        # slot machine loop
+│       │   │   ├── music_pass.ogg        # level-clear loop
+│       │   │   └── CREDITS.txt           # attribution for the music
 │       │   └── SFX/                       # mono: 48 kbps mp3 (ogg only where it wins)
 │       │       ├── game_start.mp3     # intro jingle
 │       │       ├── dot_1.mp3          # waka-waka (alternates with dot_2), also the reel tick
