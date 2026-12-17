@@ -29,7 +29,9 @@ void mirrorInPlace(GifAnimation& a) {
         for (sf::Texture& t : v) {
             sf::Image img = t.copyToImage();
             img.flipHorizontally();
-            t.loadFromImage(img);
+            // same-size in-memory reload; on failure the frame keeps its
+            // pre-flip content
+            if (!t.loadFromImage(img)) std::cerr << "[Gfx] frame reload failed\n";
         }
     };
     flip(a.frames);
