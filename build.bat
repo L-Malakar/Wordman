@@ -21,7 +21,11 @@ set "MSYS2_ROOT=C:\msys64"
 
 set "COMPILER=g++.exe"
 set "CXX_STD=-std=c++17"
-set "FLAGS=-Wall -Wextra -O2"
+:: Size pack (identical to the CI workflow flags): -Os optimize-for-size,
+:: -s strip all symbols, gc-sections drops unreferenced code, -fno-rtti
+:: (the game uses no dynamic_cast/typeid), -flto link-time optimization.
+:: Same game, much smaller Wordman.exe.
+set "FLAGS=-Wall -Wextra -Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections -fno-rtti -flto"
 set "DEFINES=-DPACMAN_BUILD"
 
 :: A) Main entry point (the file that contains main())
