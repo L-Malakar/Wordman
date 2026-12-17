@@ -1,5 +1,5 @@
 # Builds Word-Man for Windows (same flags as build.bat) and attaches the exe
-# to a GitHub Release when you push a version tag (for example: 0.1.2 —
+# to a GitHub Release when you push a version tag (for example: 0.1.3 —
 # the tag does not need a "v" prefix, but one is accepted too).
 # Every push to main also produces the zip and the Windows installer
 # as downloadable workflow artifacts.
@@ -74,7 +74,6 @@ jobs:
                    Wordman/main/assets/TxT/PressStart2P-Regular.ttf \
                    Wordman/main/assets/TxT/name/crackman.ttf \
                    Wordman/main/assets/graphic/game/logo.png \
-                   Wordman/main/assets/graphic/game/map.png \
                    Wordman/main/assets/graphic/game/map/map_full_.png \
                    Wordman/main/assets/audio/SFX/game_start.mp3; do
             if [ ! -f "$f" ]; then
@@ -152,7 +151,6 @@ jobs:
             "main\assets\graphic\game\logo.png",
             "main\assets\graphic\game\app.ico",
             "main\assets\graphic\game\Pac-man\Pac Man.png",
-            "main\assets\graphic\game\map.png",
             "main\assets\graphic\game\map\map_full_.png",
             "main\assets\graphic\game\map\food.png",
             "main\assets\graphic\game\map\power_up.png"
