@@ -33,12 +33,16 @@ public:
     static constexpr float kSpeedHouse  = 30.f;
     static constexpr float kSpeedBob    = 20.f;
 
-    Ghost(const std::string& name, sf::Vector2f houseSpot);
+    // `body` is the ghost's color; the shipped sprite set is Blinky-red and
+    // gets recolored to it at load time (the arcade uses palette swaps too)
+    Ghost(const std::string& name, sf::Vector2f houseSpot, sf::Color body);
     virtual ~Ghost() = default;
     Ghost(const Ghost&) = delete;
     Ghost& operator=(const Ghost&) = delete;
 
-    // `dir` contains "<Name>/<Name> (Up).gif", (Down), (Left), (Right)
+    // Loads the one sprite set: enemy/enemy_up.gif, enemy_down.gif and
+    // enemy_side.gif (left-facing). The right-facing frames are mirrored
+    // in code and the body is recolored to this ghost's color.
     bool load(const std::string& dir);
     void setMap(const MapBox* box) { m_box = box; }
 
@@ -101,6 +105,7 @@ private:
 
     std::string  m_name;
     sf::Vector2f m_house;               // where it waits inside the house
+    sf::Color    m_body;                // this ghost's color (recolor happens at load)
     const MapBox* m_box = nullptr;
 
     GifAnimation m_anims[5];            // indexed by direction 1..4
