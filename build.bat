@@ -23,9 +23,10 @@ set "COMPILER=g++.exe"
 set "CXX_STD=-std=c++17"
 :: Size pack (identical to the CI workflow flags): -Os optimize-for-size,
 :: -s strip all symbols, gc-sections drops unreferenced code, -fno-rtti
-:: (the game uses no dynamic_cast/typeid), -flto link-time optimization.
-:: Same game, much smaller Wordman.exe.
-set "FLAGS=-Wall -Wextra -Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections -fno-rtti -flto"
+:: (the game uses no dynamic_cast/typeid). Same game, much smaller
+:: Wordman.exe. No -flto: GCC 16.2's LTO hits an internal compiler error
+:: on GifAnimation - re-add only after a GCC update.
+set "FLAGS=-Wall -Wextra -Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections -fno-rtti"
 set "DEFINES=-DPACMAN_BUILD"
 
 :: A) Main entry point (the file that contains main())
