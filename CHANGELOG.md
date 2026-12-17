@@ -100,6 +100,13 @@ by code that builds it, and every structural duplicate is gone.
   `core/lib/header/version.h` (CI passes it to Inno Setup as
   `/DAppVersion=$VER`), one source for every artifact name; the bug-report
   version dropdown and SECURITY.md list 0.1.3 too.
+- **The first size-pack build failed on GCC 16.2's LTO** — an internal
+  compiler error in `lto1` (symtab.cc `binds_to_current_def_p`, triggered
+  through `GifAnimation`) is a compiler bug, not a code bug, so `-flto`
+  is dropped from the size pack until a GCC update; `-Os`, stripped
+  symbols, dead-code elimination and `-fno-rtti` all stay. The five
+  `sf::Texture::loadFromImage` calls that ignored their `[[nodiscard]]`
+  result now check it and log — the build is warning-clean again.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
