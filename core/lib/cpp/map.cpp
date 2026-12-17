@@ -3,34 +3,52 @@
 #include <algorithm>
 #include <iostream>
 
-bool Map::load(const std::string& dir) {
+bool Map::load(const std::string& dir, const sf::Image* maze) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
-    if (!m_wallsTex.loadFromFile(base + "map.png")) {
-        std::cerr << "[Map] Cannot load: " << base << "map.png\n";
-        return false;
-    }
-    if (!m_fullTex.loadFromFile(base + "map/map_full_.png")) {
+    // One maze file on disk: the full maze (walls + dots). The walls-only
+    // texture and the white flash texture are derived from it in code.
+    sf::Image img;
+    if (maze) {
+        img = *maze;                                   // shared with MapBox: decoded once
+    } else if (!img.loadFromFile(base + "map/map_full_.png")) {
         std::cerr << "[Map] Cannot load: " << base << "map/map_full_.png\n";
         return false;
     }
+    if (!m_fullTex.loadFromImage(img)) {
+        std::cerr << "[Map] Cannot build the maze texture\n";
+        return false;
+    }
 
+    // Walls-only variant: the dots (the pink pellets) become transparent
+    sf::Image walls = img;
+    const sf::Vector2u size = walls.getSize();
+    for (unsigned y = 0; y < size.y; ++y) {
+        for (unsigned x = 0; x < size.x; ++x) {
+            sf::Color c = walls.getPixel({x, y});
+            if (c.a > 0 && c.r > 200 && c.b < 200)     // same test MapBox uses
+                walls.setPixel({x, y}, sf::Color(0, 0, 0, 0));
+        }
+    }
+    if (!m_wallsTex.loadFromImage(walls)) {
+        std::cerr << "[Map] Cannot build the walls texture\n";
+        return false;
+    }
     m_walls.emplace(m_wallsTex);
     m_full.emplace(m_fullTex);
 
     // White version of the same maze: only the blue wall pixels change color
     {
-        sf::Image img = m_fullTex.copyToImage();
-        const sf::Vector2u size = img.getSize();
+        sf::Image white = img;
         for (unsigned y = 0; y < size.y; ++y) {
             for (unsigned x = 0; x < size.x; ++x) {
-                sf::Color c = img.getPixel({x, y});
+                sf::Color c = white.getPixel({x, y});
                 bool blueWall = c.a > 0 && c.b > 200 && c.r < 80;   // the maze blue (33,33,255)
-                if (blueWall) img.setPixel({x, y}, sf::Color(222, 222, 255));
+                if (blueWall) white.setPixel({x, y}, sf::Color(222, 222, 255));
             }
         }
-        if (!m_whiteTex.loadFromImage(img)) {
+        if (!m_whiteTex.loadFromImage(white)) {
             std::cerr << "[Map] Could not build the white maze\n";
             return false;
         }
