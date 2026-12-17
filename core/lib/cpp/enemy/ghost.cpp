@@ -1,6 +1,7 @@
 #include "enemy/ghost.h"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
 
 namespace {
@@ -22,7 +23,9 @@ void recolorBody(GifAnimation& anim, const sf::Color& body) {
         for (unsigned y = 0; y < size.y; ++y)
             for (unsigned x = 0; x < size.x; ++x)
                 if (img.getPixel({x, y}) == kBodyBase) img.setPixel({x, y}, body);
-        tex.loadFromImage(img);
+        // same-size in-memory reload - on the impossible failure the frame
+        // simply keeps its pre-recolor content
+        if (!tex.loadFromImage(img)) std::cerr << "[Gfx] frame reload failed\n";
     }
 }
 
@@ -37,7 +40,7 @@ void mirrorAnim(const GifAnimation& src, GifAnimation& dst) {
             sf::Image img = t.copyToImage();
             img.flipHorizontally();
             sf::Texture nt;
-            nt.loadFromImage(img);
+            if (!nt.loadFromImage(img)) std::cerr << "[Gfx] mirrored frame reload failed\n";
             out.push_back(std::move(nt));
         }
         return out;
