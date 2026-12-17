@@ -13,7 +13,10 @@ bool MapBox::load(const std::string& dir) {
         std::cerr << "[MapBox] Cannot load: " << base << "map/map_full_.png\n";
         return false;
     }
+    return buildFromImage(img);
+}
 
+bool MapBox::buildFromImage(const sf::Image& img) {
     m_w = img.getSize().x;
     m_h = img.getSize().y;
     m_mazeW = 0;
