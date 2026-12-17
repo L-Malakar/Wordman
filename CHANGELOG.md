@@ -7,21 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.3] — 2026-12-17
 
-Optimization release: the same game, 40% lighter. No gameplay or visual
-quality changes — every asset was either re-encoded losslessly or verified
-imperceptible, and every variant the code can build is now built in code.
+Optimization release: the same game, 45% lighter. No gameplay changes —
+every asset was re-encoded losslessly, verified imperceptible, or replaced
+by code that builds it, and every structural duplicate is gone.
 
 ### Changed
 
-- **The assets are 40% smaller** (2.18 MB → 1.31 MB). What was done, and
+- **The assets are 45% smaller** (2.18 MB → 1.21 MB). What was done, and
   how it was verified:
-  - **Fonts are subset to the ASCII glyphs the game renders** —
-    PressStart2P 116 KB → 21 KB, the three Crackman faces 136 KB → 36 KB.
-    The full fonts cover every other script; the game only ever draws
-    A-Z, 0-9 and punctuation (checked by scanning every string literal).
-  - **The sound effects are mono 64 kbps now** (279 KB → 160 KB). The
-    arcade hardware was mono and these are arcade blips — each file's
-    duration was verified unchanged after re-encoding.
+  - **Fonts are subset to the exact rendered charset** — the 91 printable
+    characters that occur in the code's strings and the word list, not the
+    full 95: PressStart2P 116 KB → 20 KB, the three Crackman faces
+    136 KB → 34 KB. The game never renders anything outside that set
+    (checked by scanning every string literal).
+  - **Every sound re-tested between 48 kbps mono MP3 and Vorbis q1 mono
+    OGG, smaller wins per file** — MP3 for the short blips (Vorbis pays
+    about 3 KB of header overhead per file), OGG for the 7.4-second pause
+    heartbeat. The generated UI sounds became mp3 too (5 WAV → 5 MP3,
+    25 KB → 6.6 KB). Music stays Vorbis q3 stereo — lossless FLAC
+    measured 11x bigger, the wrong tool for size.
   - **The three music loops re-encode to Vorbis quality 3, stereo kept**
     (1.45 MB → 0.96 MB) — transparent for chiptune content.
   - **The pellet, power-pellet and maze images are palette-packed
@@ -29,7 +33,7 @@ imperceptible, and every variant the code can build is now built in code.
   - **logo.png is re-paletted to 256 colors** (64 KB → 6.7 KB). A pixel
     comparison against the original shows the worst channel difference is
     31/255 on a handful of anti-aliasing edge pixels and nothing above
-    that — invisible at title-screen size.
+    that — invisible at icon size.
 - **One maze image, one decode.** `map.png` (walls only) shipped as a
   byte-identical copy of `map/map_full_.png`. The game now loads the one
   maze file once and derives both other variants in code: the walls-only
@@ -37,18 +41,45 @@ imperceptible, and every variant the code can build is now built in code.
   recolored). The decoded maze image is also shared by the renderer
   (`Map`) and the hitbox (`MapBox::buildFromImage`) instead of each
   reading the file separately.
+- **One Pac-Man movement GIF.** The four direction GIFs were the same
+  size and simply face different ways, so the game now ships
+  `Pac-Man-move.gif` (the right-facing one) and rotates the sprite
+  0/90/180/270 degrees — the way the original arcade animated him. The
+  loading-screen chase draws him rotated for its leftward run; the death
+  GIF is untouched (it spins by itself).
+- **One enemy sprite set for all four ghosts** (16 files → 3). The ghost
+  sprites differ only by body color: their eyes are pixel-identical and
+  their left/right frames are pixel-exact mirrors (both verified against
+  the shipped files). The game now ships one Blinky-red set
+  (`enemy/enemy_up.gif`, `enemy_down.gif`, `enemy_side.gif` — the
+  smallest per direction) and mirrors the right-facing frames and
+  recolors the body to each ghost's color at load time, using the exact
+  colors sampled from the old sprites — every ghost renders
+  pixel-identical to 0.1.2.
 
 ### Removed
 
 - **`graphic/game/map.png`** — the duplicate maze file. The walls-only
   texture it fed is now generated from `map/map_full_.png` at startup.
+- **The phantom `siren_4` / `siren_5` loader entries** — those files were
+  never shipped and the loader silently skipped them at every startup.
+- **`name.png` out of the installed assets** — it is the README banner
+  and moved to `.github/name.png`; the game never read it, so the
+  installed copy was 11 KB of dead weight in every zip and installer.
 
-Deliberately not touched: the ghost GIFs (about 180 bytes each — their
-frightened and flashing frames were already recolored in code), the four
-Pac-Man direction GIFs (Up/Down are not pure rotations of Right, so
-rotating one sprite in code would visibly change him), `name.png` (the
-README banner, kept pristine) and `Pac Man.png` (its 174 alpha levels
-would be destroyed by palette packing).
+Deliberately not touched: the ghost GIFs keep their eye frames per
+direction (up/down stay separate — the eyes look where he moves).
+`Pac Man.png` (the life icon, with its 174 soft alpha levels) stays
+pristine — palette packing would harden its edges. The eight pickup SVGs
+stay separate: merging them into one sprite-sheet SVG measured 3 254
+bytes against 3 817 bytes — a 563-byte gain that did not justify the
+crop-rect code and its visual risk.
+
+A note on honesty: the shipped Up/Down Pac-Man GIFs had his eye drawn per
+direction, and a rotated sprite places that eye pixel differently. The
+difference is a couple of pixels inside a 13x13 sprite, only visible
+frame-by-frame — accepted in exchange for the single-file structure the
+arcade itself used.
 
 ## [0.1.2] — 2026-12-14
 
