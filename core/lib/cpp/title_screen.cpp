@@ -64,7 +64,7 @@ bool TitleScreen::load(const std::string& assetRoot) {
         for (sf::Texture& tex : m_ghost[i].frames) {          // face right
             sf::Image img = tex.copyToImage();
             img.flipHorizontally();
-            tex.loadFromImage(img);
+            if (!tex.loadFromImage(img)) std::cerr << "[Title] frame reload failed\n";
         }
         for (sf::Texture& tex : m_ghost[i].frames) {          // body color
             sf::Image img = tex.copyToImage();
@@ -72,7 +72,7 @@ bool TitleScreen::load(const std::string& assetRoot) {
             for (unsigned y = 0; y < size.y; ++y)
                 for (unsigned x = 0; x < size.x; ++x)
                     if (img.getPixel({x, y}) == kBodyBase) img.setPixel({x, y}, kGhostColor[i]);
-            tex.loadFromImage(img);
+            if (!tex.loadFromImage(img)) std::cerr << "[Title] frame reload failed\n";
         }
     }
 
