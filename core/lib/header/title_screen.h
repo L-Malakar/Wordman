@@ -35,7 +35,7 @@ private:
     bool  m_hasBack = false;
     float m_glyphTop = 0.f, m_glyphH = 8.f;
 
-    GifAnimation m_ghost[4];            // Blinky, Pinky, Inky, Clyde (facing right)
+    GifAnimation m_ghost[4];            // the shared enemy sprite, mirrored + recolored per ghost
     size_t m_frame[4] = {0, 0, 0, 0};
     float  m_frameTimer[4] = {0.f, 0.f, 0.f, 0.f};
 
