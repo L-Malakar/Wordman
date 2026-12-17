@@ -5,6 +5,51 @@ All notable changes to Word-Man are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] — 2026-12-17
+
+Optimization release: the same game, 40% lighter. No gameplay or visual
+quality changes — every asset was either re-encoded losslessly or verified
+imperceptible, and every variant the code can build is now built in code.
+
+### Changed
+
+- **The assets are 40% smaller** (2.18 MB → 1.31 MB). What was done, and
+  how it was verified:
+  - **Fonts are subset to the ASCII glyphs the game renders** —
+    PressStart2P 116 KB → 21 KB, the three Crackman faces 136 KB → 36 KB.
+    The full fonts cover every other script; the game only ever draws
+    A-Z, 0-9 and punctuation (checked by scanning every string literal).
+  - **The sound effects are mono 64 kbps now** (279 KB → 160 KB). The
+    arcade hardware was mono and these are arcade blips — each file's
+    duration was verified unchanged after re-encoding.
+  - **The three music loops re-encode to Vorbis quality 3, stereo kept**
+    (1.45 MB → 0.96 MB) — transparent for chiptune content.
+  - **The pellet, power-pellet and maze images are palette-packed
+    pixel-exactly** (their sources use only 2-3 colors).
+  - **logo.png is re-paletted to 256 colors** (64 KB → 6.7 KB). A pixel
+    comparison against the original shows the worst channel difference is
+    31/255 on a handful of anti-aliasing edge pixels and nothing above
+    that — invisible at title-screen size.
+- **One maze image, one decode.** `map.png` (walls only) shipped as a
+  byte-identical copy of `map/map_full_.png`. The game now loads the one
+  maze file once and derives both other variants in code: the walls-only
+  texture (the dots masked out) and the white flash texture (wall pixels
+  recolored). The decoded maze image is also shared by the renderer
+  (`Map`) and the hitbox (`MapBox::buildFromImage`) instead of each
+  reading the file separately.
+
+### Removed
+
+- **`graphic/game/map.png`** — the duplicate maze file. The walls-only
+  texture it fed is now generated from `map/map_full_.png` at startup.
+
+Deliberately not touched: the ghost GIFs (about 180 bytes each — their
+frightened and flashing frames were already recolored in code), the four
+Pac-Man direction GIFs (Up/Down are not pure rotations of Right, so
+rotating one sprite in code would visibly change him), `name.png` (the
+README banner, kept pristine) and `Pac Man.png` (its 174 alpha levels
+would be destroyed by palette packing).
+
 ## [0.1.2] — 2026-12-14
 
 Bug-fix release from a full pass over the C++ code, plus several new features.
