@@ -8,8 +8,12 @@
 // (origin + scale) converts them to image pixels internally.
 class MapBox {
 public:
-    // Loads "map_full_.png" from `dir`. Blue walls and the pink ghost door
-    // are solid; black and the dots are walkable.
+    // Parses the maze pixels: blue walls and the pink ghost door are solid;
+    // black and the dots are walkable. Reuses an image that was already loaded
+    // (Map::load reads the same single file), so the maze is decoded once.
+    bool buildFromImage(const sf::Image& img);
+
+    // Loads "map/map_full_.png" from `dir` and parses it
     bool load(const std::string& dir);
 
     // Same position/scale the map is drawn with (Map::getPosition / getScale)
