@@ -158,8 +158,11 @@ jobs:
           foreach ($n in $need) {
             if (-not (Test-Path (Join-Path $root $n))) { throw "ZIP INCOMPLETE: missing $n" }
           }
-          foreach ($g in "Blinky","Pinky","Inky","Clyde") {
-            if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\$g"))) { throw "ZIP INCOMPLETE: missing ghost folder $g" }
+          foreach ($e in "enemy_up.gif","enemy_down.gif","enemy_side.gif") {
+            if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\enemy\$e"))) { throw "ZIP INCOMPLETE: missing enemy sprite $e" }
+          }
+          if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\Pac-man\Pac-Man-move.gif"))) {
+            throw "ZIP INCOMPLETE: missing Pac-Man-move.gif (the one movement GIF, rotated in code)"
           }
           foreach ($s in "cherry","strawberry","orange","apple","melon","galaxian","bell","key") {
             if (-not (Test-Path (Join-Path $root "main\assets\graphic\game\pickups\$s.svg"))) { throw "ZIP INCOMPLETE: missing pickup $s.svg" }
@@ -177,11 +180,15 @@ jobs:
 
           $dlls = (Get-ChildItem $root -Filter *.dll).Count
           $sfx  = (Get-ChildItem (Join-Path $root "main\assets\audio\SFX") -Filter *.mp3).Count
+          $ogg  = (Get-ChildItem (Join-Path $root "main\assets\audio\SFX") -Filter *.ogg).Count
           $gifs = (Get-ChildItem (Join-Path $root "main\assets\graphic\game") -Recurse -Filter *.gif).Count
           $exe  = Get-Item (Join-Path $root "Wordman.exe")
           if ($dlls -lt 10) { throw "ZIP INCOMPLETE: only $dlls DLLs bundled" }
-          if ($sfx  -lt 14) { throw "ZIP INCOMPLETE: only $sfx SFX mp3 files" }
-          if ($gifs -lt 20) { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
+          if ($sfx  -lt 18) { throw "ZIP INCOMPLETE: only $sfx SFX mp3 files (13 game + 5 UI)" }
+          if ($ogg  -lt 1)  { throw "ZIP INCOMPLETE: pause_beat.ogg missing (the one OGG SFX)" }
+          # 6 GIF files since 0.1.3: Pac-Man move/death/intermission + 3 enemy
+          # (one sprite set for all four ghosts, mirrored and recolored in code)
+          if ($gifs -lt 6)  { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
           if ($exe.Length -lt 500KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
 
           # ---- build the Windows installer from the exact staged package ----
