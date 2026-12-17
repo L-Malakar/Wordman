@@ -56,6 +56,18 @@ by code that builds it, and every structural duplicate is gone.
   recolors the body to each ghost's color at load time, using the exact
   colors sampled from the old sprites — every ghost renders
   pixel-identical to 0.1.2.
+- **The executable is built for size now** (same behavior, same flags in
+  `build.bat` and CI): `-Os` optimize-for-size instead of `-O2`, `-s`
+  strips every symbol from the binary, `-ffunction-sections
+  -fdata-sections -Wl,--gc-sections` drops unreferenced code, `-fno-rtti`
+  (the game uses no `dynamic_cast`/`typeid`) and `-flto` link-time
+  optimization. Exceptions stay enabled — the main error wrapper catches.
+- **CI packs the binaries with UPX and prints a size report** — every run
+  now logs the raw exe size, the six biggest DLLs, per-folder asset totals
+  and the staged total, then packs the exe and DLLs (`upx --best`), so the
+  zip and installer shrink too. UPX-packed files start a hair slower and
+  can trip a few antivirus scanners; the packaging step documents how to
+  ship unpacked instead.
 
 ### Removed
 
