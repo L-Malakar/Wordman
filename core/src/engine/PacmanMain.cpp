@@ -169,15 +169,16 @@ static int gameMain()
             check(gfx + f);
         for (const char* f : {"cherry", "strawberry", "orange", "apple", "melon", "galaxian", "key"})
             check(gfx + "pickups/" + f + ".svg");
-        for (const char* g : {"Blinky", "Pinky", "Inky", "Clyde"})
-            for (const char* d : {"Up", "Down", "Left", "Right"})
-                check(gfx + g + "/" + g + " (" + d + ").gif");   // Windows folds case, so "(RIght)" matches too
-        for (const char* d : {"Up", "Down", "Left", "Right"})
-            check(gfx + "Pac-man/Pac-Man (" + d + ").gif");
+        check(gfx + "enemy/enemy_up.gif");                 // one sprite set for all four ghosts
+        check(gfx + "enemy/enemy_down.gif");               // (right = mirrored, bodies recolored in code)
+        check(gfx + "enemy/enemy_side.gif");
+        check(gfx + "Pac-man/Pac-Man-move.gif");           // one movement GIF; the code rotates it
         for (const char* f : {"dot_1", "dot_2", "eat_ghost", "extra_life", "eyes", "fruit",
-                              "game_start", "death", "pause", "pause_beat", "power_up",
-                              "siren_1", "siren_2", "siren_3"})
+                              "game_start", "death", "pause", "power_up",
+                              "siren_1", "siren_2", "siren_3",
+                              "ui_click", "ui_back", "ui_confirm", "ui_error", "ui_move"})
             check(std::string("main/assets/audio/SFX/") + f + ".mp3");
+        check("main/assets/audio/SFX/pause_beat.ogg");     // the one SFX where OGG beats MP3
         if (missing > 0)
             std::cerr << "[Check] " << missing << " game file(s) missing - the list above shows every one\n";
     }
