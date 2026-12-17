@@ -75,6 +75,12 @@ by code that builds it, and every structural duplicate is gone.
   and the 6 GIF files the package actually contains.
 - **README File structure** now lists the `Music/` folder (menu, slot and
   level-clear loops with their CREDITS.txt) that was missing from the tree.
+- **The title screen still built the retired per-ghost paths** — it asked
+  for `graphic/game/Blinky/Blinky (Right).gif` and friends, which no longer
+  ship, so startup died in `GifAnimation::load` with
+  `[Ghost] Cannot open`. It now loads the shared
+  `enemy/enemy_side.gif`, mirrors it to face right and recolors the body
+  per ghost — exactly what the in-game `Ghost` class already does.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
