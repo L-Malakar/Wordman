@@ -67,6 +67,15 @@ by code that builds it, and every structural duplicate is gone.
   and moved to `.github/name.png`; the game never read it, so the
   installed copy was 11 KB of dead weight in every zip and installer.
 
+### Fixed
+
+- **CI zip guards updated for the new layout** — the packaging step still
+  demanded the four per-ghost folders and 20 GIF files; it now checks the
+  shared `enemy/` set, `Pac-Man-move.gif`, 18 SFX mp3s + `pause_beat.ogg`
+  and the 6 GIF files the package actually contains.
+- **README File structure** now lists the `Music/` folder (menu, slot and
+  level-clear loops with their CREDITS.txt) that was missing from the tree.
+
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
 `Pac Man.png` (the life icon, with its 174 soft alpha levels) stays
