@@ -2,7 +2,7 @@
 The game with mixer of word finding genre!
 
 <div align="center">
-  <img src="main/assets/graphic/game/name.png" alt="WORD-MAN" width="420">
+  <img src=".github/name.png" alt="WORD-MAN" width="420">
   <br>
   <a href="https://github.com/L-Malakar/Wordman/releases/tag/0.1.3">
     <img src="main/assets/graphic/game/logo.png" alt="Word-Man logo" width="140">
@@ -116,13 +116,13 @@ Wordman/
 │   │       └── sound_settings.txt     # volume and mute
 │   └── assets/
 │       ├── audio/
-│       │   └── SFX/
+│       │   └── SFX/                       # mono: 48 kbps mp3 (ogg only where it wins)
 │       │       ├── game_start.mp3     # intro jingle
 │       │       ├── dot_1.mp3          # waka-waka (alternates with dot_2), also the reel tick
 │       │       ├── dot_2.mp3
 │       │       ├── siren_1.mp3        # background siren (faster as dots run out)
 │       │       ├── siren_2.mp3
-│       │       ├── siren_3.mp3        # (siren_4 / siren_5 are optional and skipped if missing)
+│       │       ├── siren_3.mp3
 │       │       ├── power_up.mp3       # loop while ghosts are blue
 │       │       ├── eyes.mp3           # loop while eaten ghosts run home
 │       │       ├── eat_ghost.mp3
@@ -130,7 +130,8 @@ Wordman/
 │       │       ├── death.mp3
 │       │       ├── extra_life.mp3     # also plays when the last letter is found
 │       │       ├── pause.mp3
-│       │       └── pause_beat.mp3
+│       │       ├── pause_beat.ogg     # the pause heartbeat (the one SFX where OGG is smaller)
+│       │       └── ui_*.mp3           # generated UI answers (click / back / confirm / error / move)
 │       ├── TxT/
 │       │   ├── PressStart2P-Regular.ttf   # arcade font (HUD, menus, loading text, collected letters)
 │       │   └── name/
@@ -139,37 +140,17 @@ Wordman/
 │       │       └── crackman back.ttf
 │       └── graphic/
 │           └── game/
-│               ├── logo.png               # title screen banner
-│               ├── name.png               # WORD-MAN title image (README)
+│               ├── logo.png               # window icon (also the startup existence check)
 │               ├── app.ico                # exe icon (embedded by build.bat / CI)
 │               ├── Pac-man/
-│               │   ├── Pac-Man (Up).gif
-│               │   ├── Pac-Man (Down).gif
-│               │   ├── Pac-Man (Left).gif
-│               │   ├── Pac-Man (Right).gif
-│               │   ├── Pac-Man (Death Animation).gif   # plays once when caught
-│               │   ├── Pac-Man (Intermission #1).gif   # big Pac-Man in the intro and cutscene
-│               │   └── Pac Man.png                     # life icon
-│               ├── Blinky/                # red ghost
-│               │   ├── Blinky (Up).gif
-│               │   ├── Blinky (Down).gif
-│               │   ├── Blinky (Left).gif
-│               │   └── Blinky (Right).gif
-│               ├── Pinky/                 # pink ghost
-│               │   ├── Pinky (Up).gif
-│               │   ├── Pinky (Down).gif
-│               │   ├── Pinky (Left).gif
-│               │   └── Pinky (Right).gif
-│               ├── Inky/                  # cyan ghost
-│               │   ├── Inky (Up).gif
-│               │   ├── Inky (Down).gif
-│               │   ├── Inky (Left).gif
-│               │   └── Inky (Right).gif
-│               ├── Clyde/                 # orange ghost
-│               │   ├── Clyde (Up).gif
-│               │   ├── Clyde (Down).gif
-│               │   ├── Clyde (Left).gif
-│               │   └── Clyde (Right).gif
+│               │   ├── Pac-Man-move.gif                 # one movement GIF - the code rotates it
+│               │   ├── Pac-Man (Death Animation).gif    # plays once when caught
+│               │   ├── Pac-Man (Intermission #1).gif    # big Pac-Man in the intro and cutscene
+│               │   └── Pac Man.png                      # life icon
+│               ├── enemy/                  # one sprite set for all four ghosts (Blinky-red)
+│               │   ├── enemy_up.gif        # the code mirrors left/right and
+│               │   ├── enemy_down.gif      # recolors the body per ghost
+│               │   └── enemy_side.gif
 │               ├── pickups/               # bonus fruit (SVG, drawn by nanosvg)
 │               │   ├── cherry.svg
 │               │   ├── strawberry.svg
