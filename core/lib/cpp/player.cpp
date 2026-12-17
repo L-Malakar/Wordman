@@ -70,16 +70,14 @@ bool Player::load(const std::string& dir) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
-    bool ok = loadGif(base + "Pac-Man (Up).gif",    m_up)
-           && loadGif(base + "Pac-Man (Down).gif",  m_down)
-           && loadGif(base + "Pac-Man (Left).gif",  m_left)
-           && loadGif(base + "Pac-Man (Right).gif", m_right);
-    if (!ok) return false;
+    // One movement GIF for all four directions: the sprite is rotated
+    // 0/90/180/270 degrees to face where Pac-Man goes.
+    if (!loadGif(base + "Pac-Man-move.gif", m_move)) return false;
 
     loadGif(base + "Pac-Man (Death Animation).gif", m_death);   // optional: skipped if missing
 
-    m_sprite.emplace(m_right.frames[0]);
-    sf::Vector2u size = m_right.frames[0].getSize();
+    m_sprite.emplace(m_move.frames[0]);
+    sf::Vector2u size = m_move.frames[0].getSize();
     m_sprite->setOrigin({size.x / 2.f, size.y / 2.f});   // position = center
 
     m_lastDir = Direction::None;
@@ -89,12 +87,7 @@ bool Player::load(const std::string& dir) {
 }
 
 Player::Animation& Player::current() {
-    switch (m_dir) {
-        case Direction::Up:   return m_up;
-        case Direction::Down: return m_down;
-        case Direction::Left: return m_left;
-        default:              return m_right;
-    }
+    return m_move;                     // the same frames; facing comes from the rotation
 }
 
 void Player::setDirection(Direction d) {
@@ -152,6 +145,16 @@ sf::Vector2f dirVec(Direction d) {
         default:               return {0.f,  0.f};
     }
 }
+
+// The movement GIF faces right; rotation turns him to the wanted side.
+sf::Angle dirAngle(Direction d) {
+    switch (d) {
+        case Direction::Down:  return sf::degrees(90.f);
+        case Direction::Left:  return sf::degrees(180.f);
+        case Direction::Up:    return sf::degrees(270.f);
+        default:               return sf::Angle::Zero;   // Right
+    }
+}
 }
 
 void Player::update(float dt) {
@@ -193,6 +196,7 @@ void Player::update(float dt) {
 
     m_sprite->setTexture(anim.frames[m_frame], true);
     m_sprite->setPosition(m_pos);
+    m_sprite->setRotation(dirAngle(m_dir));
     m_sprite->setScale({m_scale, m_scale});
 }
 
@@ -259,5 +263,6 @@ void Player::updateDeath(float dt) {
     sf::Vector2u sz = tex.getSize();
     m_sprite->setOrigin({sz.x / 2.f, sz.y / 2.f});                // the death GIF may have another size
     m_sprite->setPosition(m_pos);
+    m_sprite->setRotation(sf::Angle::Zero);                       // the death GIF spins by itself
     m_sprite->setScale({m_scale, m_scale});
 }
