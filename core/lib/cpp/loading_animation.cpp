@@ -22,6 +22,20 @@ const sf::Texture* frameAt(const std::vector<sf::Texture>& frames,
     }
     return &frames.back();
 }
+
+// Flips every frame of the animation horizontally (makes the right-facing copy)
+void mirrorInPlace(GifAnimation& a) {
+    auto flip = [](std::vector<sf::Texture>& v) {
+        for (sf::Texture& t : v) {
+            sf::Image img = t.copyToImage();
+            img.flipHorizontally();
+            t.loadFromImage(img);
+        }
+    };
+    flip(a.frames);
+    flip(a.frightened);
+    flip(a.flashing);
+}
 }
 
 bool LoadingAnimation::load(const std::string& gameDir) {
@@ -40,10 +54,15 @@ bool LoadingAnimation::load(const std::string& gameDir) {
         std::cerr << "[Loading] Cannot load the font for the LOADING text\n";
     }
 
-    return m_pacLeft.load(base + "/Pac-man/Pac-Man (Left).gif")
-        && m_pacRight.load(base + "/Pac-man/Pac-Man (Intermission #1).gif")
-        && m_blinkyLeft.load(base + "/Blinky/Blinky (Left).gif")
-        && m_blinkyRight.load(base + "/Blinky/Blinky (Right).gif");
+    // Pac-Man's movement GIF (facing right; the chase draws him rotated),
+    // the shared enemy set for Blinky (Blinky is red - the shipped color),
+    // and the intermission GIF for the big Pac-Man in the second scene.
+    if (!m_pacLeft.load(base + "/Pac-man/Pac-Man-move.gif")) return false;
+    if (!m_pacRight.load(base + "/Pac-man/Pac-Man (Intermission #1).gif")) return false;
+    if (!m_blinkyLeft.load(base + "/enemy/enemy_side.gif")) return false;
+    if (!m_blinkyRight.load(base + "/enemy/enemy_side.gif")) return false;
+    mirrorInPlace(m_blinkyRight);          // the second chase runs to the right
+    return true;
 }
 
 bool LoadingAnimation::finished() const {
@@ -63,12 +82,13 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
                                    {(p1.x - p0.x) / ts.x, (p1.y - p0.y) / ts.y}));
     target.setView(clip);
 
-    auto drawSprite = [&](const sf::Texture* tex, float mapX, float size) {
+    auto drawSprite = [&](const sf::Texture* tex, float mapX, float size, float rotDeg = 0.f) {
         if (!tex) return;
         sf::Sprite s(*tex);
         sf::Vector2u sz = tex->getSize();
         s.setOrigin({sz.x / 2.f, sz.y / 2.f});
         s.setScale({m_scale * size, m_scale * size});
+        if (rotDeg != 0.f) s.setRotation(sf::degrees(rotDeg));
         s.setPosition(m_origin + sf::Vector2f(mapX, kY) * m_scale);
         target.draw(s);
     };
@@ -78,7 +98,7 @@ void LoadingAnimation::draw(sf::RenderTarget& target) {
     if (t >= 0.f && t < kChase1) {
         // 1. Pac-Man runs left, Blinky chases him
         float pacX = 252.f - kSpeed * t;
-        drawSprite(frameAt(m_pacLeft.frames,    m_pacLeft.delays,    m_time), pacX, 1.f);
+        drawSprite(frameAt(m_pacLeft.frames,    m_pacLeft.delays,    m_time), pacX, 1.f, 180.f);
         drawSprite(frameAt(m_blinkyLeft.frames, m_blinkyLeft.delays, m_time), pacX + kBlinkyBehind, 1.f);
     }
     else if (t >= kChase1 + kMidGap && t < kChase1 + kMidGap + kChase2) {
