@@ -30,21 +30,15 @@ bool Audio::load(const std::string& dir) {
     const Item items[] = {
         {"dot_1", false, ".mp3"},   {"dot_2", false, ".mp3"},     {"eat_ghost", false, ".mp3"}, {"extra_life", false, ".mp3"},
         {"eyes", true, ".mp3"},     {"fruit", false, ".mp3"},     {"game_start", false, ".mp3"}, {"death", false, ".mp3"},
-        {"pause", false, ".mp3"},   {"pause_beat", true, ".mp3"}, {"power_up", true, ".mp3"},
+        {"pause", false, ".mp3"},   {"pause_beat", true, ".ogg"}, {"power_up", true, ".mp3"},
         {"siren_1", true, ".mp3"},  {"siren_2", true, ".mp3"},    {"siren_3", true, ".mp3"},
-        {"siren_4", true, ".mp3"},  {"siren_5", true, ".mp3"},
-        // the UI answers are tiny generated wavs
-        {"ui_click", false, ".wav"},   {"ui_back", false, ".wav"}, {"ui_confirm", false, ".wav"},
-        {"ui_error", false, ".wav"},   {"ui_move", false, ".wav"}
+        // the UI answers are tiny generated sounds (mp3 since 0.1.3, wav before)
+        {"ui_click", false, ".mp3"},   {"ui_back", false, ".mp3"}, {"ui_confirm", false, ".mp3"},
+        {"ui_error", false, ".mp3"},   {"ui_move", false, ".mp3"}
     };
 
-    for (const Item& it : items) {
-        std::string path = base + it.name + it.ext;
-        std::string n = it.name;
-        // siren_4 / siren_5 are optional: skip quietly when the files are not there
-        if ((n == "siren_4" || n == "siren_5") && !std::ifstream(path)) continue;
-        loadTrack(n, path, it.loop);
-    }
+    for (const Item& it : items)
+        loadTrack(it.name, base + it.name + it.ext, it.loop);
     applyVolume();
     return !m_tracks.empty();
 }
