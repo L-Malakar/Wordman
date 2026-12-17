@@ -4,7 +4,7 @@
 // Red: chases Pac-Man directly
 class Blinky : public Ghost {
 public:
-    Blinky() : Ghost("Blinky", {112.f, 92.f}) {}
+    Blinky() : Ghost("Blinky", {112.f, 92.f}, sf::Color(255, 0, 0)) {}
 protected:
     bool startsOutside() const override { return true; }
     sf::Vector2f chaseTarget(const GhostContext& ctx, sf::Vector2f myTile) const override;
