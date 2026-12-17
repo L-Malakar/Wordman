@@ -12,7 +12,7 @@ class Player {
 public:
     Player() = default;
 
-    bool load(const std::string& dir);   // loads the 4 GIFs from this folder
+    bool load(const std::string& dir);   // loads the movement GIF from this folder
     void handleInput();                  // the bound steering keys (arrows / WASD by default)
     void setBinds(const KeyBinds* binds) { m_binds = binds; }   // rebindable steering keys
 
@@ -31,15 +31,16 @@ public:
     bool isDying() const       { return m_dying; }
     bool deathFinished() const { return m_dying && m_deathDone; }
 
-    // Pac-Man picture for the life icons (a frame of the left-facing animation)
+    // Pac-Man picture for the life icons (a mid-chomp frame; the closed mouth
+    // looks the same from every side, so the one shared GIF serves here too)
     const sf::Texture* lifeTexture() const {
-        return m_left.frames.empty() ? nullptr : &m_left.frames[m_left.frames.size() / 2];
+        return m_move.frames.empty() ? nullptr : &m_move.frames[m_move.frames.size() / 2];
     }
     sf::Vector2f getPosition() const { return m_pos; }
 
     // Half the sprite width in window pixels (used to time the tunnel teleport)
     float getHalfWidth() const {
-        return m_right.frames.empty() ? 0.f : m_right.frames[0].getSize().x * m_scale / 2.f;
+        return m_move.frames.empty() ? 0.f : m_move.frames[0].getSize().x * m_scale / 2.f;
     }
 
     void update(float dt);
@@ -54,7 +55,7 @@ private:
     bool loadGif(const std::string& path, Animation& out);
     Animation& current();
 
-    Animation m_up, m_down, m_left, m_right;
+    Animation m_move;                  // one GIF; the sprite is rotated to face the direction
     Direction m_dir     = Direction::Right;
     Direction m_lastDir = Direction::None;
     Direction m_wanted  = Direction::None;    // direction of the key held right now
