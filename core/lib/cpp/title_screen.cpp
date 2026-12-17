@@ -13,7 +13,6 @@ const sf::Color kDot   (255, 184, 174);
 const sf::Color kLogoFront(255, 255, 0);      // yellow letters
 const sf::Color kLogoBack (230, 20, 0);       // red back layer
 
-const char* kGhost[4] = {"Blinky", "Pinky", "Inky", "Clyde"};
 const char* kRole[4]  = {"-SHADOW", "-SPEEDY", "-BASHFUL", "-POKEY"};
 const char* kNick[4]  = {"\"BLINKY\"", "\"PINKY\"", "\"INKY\"", "\"CLYDE\""};
 const sf::Color kGhostColor[4] = {
@@ -22,6 +21,10 @@ const sf::Color kGhostColor[4] = {
     sf::Color(0, 255, 255),      // Inky cyan
     sf::Color(255, 184, 81)      // Clyde orange
 };
+
+// The shipped enemy sprite body color (Blinky red) - every ghost slot
+// recolors it to its own, same as the in-game Ghost class does.
+const sf::Color kBodyBase(255, 0, 0);
 }
 
 void TitleScreen::setTitle(const std::string& title) {
@@ -52,9 +55,25 @@ bool TitleScreen::load(const std::string& assetRoot) {
         return false;
     }
 
+    // One sprite set for all four ghosts (since 0.1.3): the shipped
+    // enemy_side.gif is Blinky-red and left-facing, so the title mirrors it
+    // to face right - exactly like the in-game ghosts - and recolors the
+    // body per character. Eye whites and pupils are left alone.
     for (int i = 0; i < 4; ++i) {
-        std::string path = base + "/graphic/game/" + kGhost[i] + "/" + kGhost[i] + " (Right).gif";
-        if (!m_ghost[i].load(path)) return false;
+        if (!m_ghost[i].load(base + "/graphic/game/enemy/enemy_side.gif")) return false;
+        for (sf::Texture& tex : m_ghost[i].frames) {          // face right
+            sf::Image img = tex.copyToImage();
+            img.flipHorizontally();
+            tex.loadFromImage(img);
+        }
+        for (sf::Texture& tex : m_ghost[i].frames) {          // body color
+            sf::Image img = tex.copyToImage();
+            const sf::Vector2u size = img.getSize();
+            for (unsigned y = 0; y < size.y; ++y)
+                for (unsigned x = 0; x < size.x; ++x)
+                    if (img.getPixel({x, y}) == kBodyBase) img.setPixel({x, y}, kGhostColor[i]);
+            tex.loadFromImage(img);
+        }
     }
 
     setTitle(m_title);
