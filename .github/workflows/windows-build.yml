@@ -50,9 +50,11 @@ jobs:
           # Compile: same std, flags, defines, includes and libraries as build.bat
           # Size pack (zero behavior change): -Os optimize-for-size, -s strip
           # all symbols, gc-sections drops unreferenced code, -fno-rtti (the
-          # game uses no dynamic_cast/typeid), -flto link-time optimization.
+          # game uses no dynamic_cast/typeid). No -flto: GCC 16.2's LTO dies
+          # with an internal compiler error on GifAnimation (symtab.cc
+          # binds_to_current_def_p) - re-add only after a GCC update.
           g++ -std=c++17 -Wall -Wextra -Os -s -ffunction-sections -fdata-sections \
-            -Wl,--gc-sections -fno-rtti -flto -DPACMAN_BUILD -mwindows \
+            -Wl,--gc-sections -fno-rtti -DPACMAN_BUILD -mwindows \
             -I core/lib/header -I core/src -I core/src/engine \
             core/src/engine/PacmanMain.cpp \
             core/lib/cpp/*.cpp \
