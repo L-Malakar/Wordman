@@ -4,7 +4,7 @@
 // Pink: ambushes, aims 4 tiles ahead of Pac-Man
 class Pinky : public Ghost {
 public:
-    Pinky() : Ghost("Pinky", {112.f, 116.f}) {}
+    Pinky() : Ghost("Pinky", {112.f, 116.f}, sf::Color(255, 183, 255)) {}
 protected:
     sf::Vector2f chaseTarget(const GhostContext& ctx, sf::Vector2f myTile) const override;
     sf::Vector2f scatterTarget() const override { return {2.f, -3.f}; }    // top left
