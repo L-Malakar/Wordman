@@ -9,20 +9,61 @@ std::mt19937& rng() {
     return gen;
 }
 const int kOpposite[5] = {0, 2, 1, 4, 3};
+
+// The shipped sprites are Blinky-red; every ghost recolors that body color
+// to its own at load time. Eye whites and pupils are left alone, so all four
+// ghosts come out pixel-identical to their old per-ghost sprites.
+const sf::Color kBodyBase(255, 0, 0);
+
+void recolorBody(GifAnimation& anim, const sf::Color& body) {
+    for (sf::Texture& tex : anim.frames) {
+        sf::Image img = tex.copyToImage();
+        const sf::Vector2u size = img.getSize();
+        for (unsigned y = 0; y < size.y; ++y)
+            for (unsigned x = 0; x < size.x; ++x)
+                if (img.getPixel({x, y}) == kBodyBase) img.setPixel({x, y}, body);
+        tex.loadFromImage(img);
+    }
 }
 
-Ghost::Ghost(const std::string& name, sf::Vector2f houseSpot)
-    : m_name(name), m_house(houseSpot) {}
+// Right-facing frames: a mirrored copy of the left-facing ones (the ghost
+// body is symmetric and the eyes mirror correctly).
+void mirrorAnim(const GifAnimation& src, GifAnimation& dst) {
+    dst.delays = src.delays;
+    auto mirror = [](const std::vector<sf::Texture>& in) {
+        std::vector<sf::Texture> out;
+        out.reserve(in.size());
+        for (const sf::Texture& t : in) {
+            sf::Image img = t.copyToImage();
+            img.flipHorizontally();
+            sf::Texture nt;
+            nt.loadFromImage(img);
+            out.push_back(std::move(nt));
+        }
+        return out;
+    };
+    dst.frames     = mirror(src.frames);
+    dst.frightened = mirror(src.frightened);
+    dst.flashing   = mirror(src.flashing);
+}
+}
+
+Ghost::Ghost(const std::string& name, sf::Vector2f houseSpot, sf::Color body)
+    : m_name(name), m_house(houseSpot), m_body(body) {}
 
 bool Ghost::load(const std::string& dir) {
     std::string base = dir;
     if (!base.empty() && base.back() != '/' && base.back() != '\\') base += '/';
 
-    const char* names[5] = {"", "Up", "Down", "Left", "Right"};
-    for (int d = 1; d <= 4; ++d) {
-        std::string path = base + m_name + "/" + m_name + " (" + names[d] + ").gif";
-        if (!m_anims[d].load(path)) return false;
-    }
+    // One sprite set for all four ghosts: enemy_up / enemy_down / enemy_side
+    // (left-facing). Right is mirrored from left and the body is recolored
+    // per ghost - the files on disk stay exactly one small set.
+    const char* names[3] = {"enemy_up", "enemy_down", "enemy_side"};
+    for (int d = 1; d <= 3; ++d)
+        if (!m_anims[d].load(base + "enemy/" + names[d - 1] + std::string(".gif"))) return false;
+    mirrorAnim(m_anims[3], m_anims[4]);
+    for (int d = 1; d <= 4; ++d) recolorBody(m_anims[d], m_body);
+
     m_sprite.emplace(m_anims[3].frames[0]);
     reset();
     return true;
