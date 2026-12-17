@@ -135,7 +135,10 @@ jobs:
         shell: pwsh
         run: |
           # ---- where the bytes are (raw, BEFORE packing) ----
-          function Cat($p) { if (Test-Path $p) { return (Get-ChildItem $p -Recurse -File | Measure-Object Length -Sum).Sum } else { return 0 } }
+          # helper named SizeOf, NOT Cat: "cat" is a built-in PowerShell
+          # alias for Get-Content, aliases resolve BEFORE functions, and
+          # Get-Content refuses directories - that crashed the whole step.
+          function SizeOf($p) { if (Test-Path $p) { return (Get-ChildItem $p -Recurse -File | Measure-Object Length -Sum).Sum } else { return 0 } }
           $exe = (Get-Item Wordman\Wordman.exe).Length
           $dllList = Get-ChildItem Wordman\*.dll | Sort-Object Length -Descending
           $dllSum = ($dllList | Measure-Object Length -Sum).Sum
@@ -143,7 +146,7 @@ jobs:
           $dllList | Select-Object -First 6 | ForEach-Object {
             Write-Host ("  {0,8:N0} KB  {1}" -f ($_.Length/1KB), $_.Name) }
           foreach ($c in "audio","graphic","TxT") {
-            Write-Host ("assets/{0}: {1:N1} KB" -f $c, ((Cat "Wordman\main\assets\$c")/1KB)) }
+            Write-Host ("assets/{0}: {1:N1} KB" -f $c, ((SizeOf "Wordman\main\assets\$c")/1KB)) }
           $total = (Get-ChildItem Wordman -Recurse -File | Measure-Object Length -Sum).Sum
           Write-Host ("staged package total (raw): {0:N1} MB" -f ($total/1MB))
 
