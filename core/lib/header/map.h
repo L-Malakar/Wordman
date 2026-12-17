@@ -9,13 +9,16 @@ public:
     Map(const Map&) = delete;             // sprites point at our textures
     Map& operator=(const Map&) = delete;
 
-    // Loads "map.png" (walls only) and "map_full_.png" (walls + dots) from `dir`
-    bool load(const std::string& dir);
+    // Loads the maze from "map/map_full_.png" in `dir` — the only maze file on
+    // disk. The walls-only texture and the white flash texture are derived from
+    // it in code. Pass `maze` (the image MapBox already parsed) to reuse the
+    // same decoded image instead of reading the file twice.
+    bool load(const std::string& dir, const sf::Image* maze = nullptr);
 
     // Scales the map to fill the window height and centers it horizontally
     void fitToWindow(sf::Vector2u windowSize);
 
-    // withDots = true draws map_full_.png, false draws map.png
+    // withDots = true draws the full maze, false draws the derived walls-only texture
     void draw(sf::RenderTarget& target, bool withDots = true);
     void update(float dt);
 
@@ -42,7 +45,7 @@ private:
     std::optional<sf::Sprite> m_food;
     std::optional<sf::Sprite> m_power;
 
-    sf::Texture m_whiteTex;            // map/map_full_(white).png
+    sf::Texture m_whiteTex;            // white maze, derived in code from the full texture
     bool  m_flashing      = false;
     bool  m_flashWhite    = false;
     float m_flashElapsed  = 0.f;
