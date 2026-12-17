@@ -107,6 +107,13 @@ by code that builds it, and every structural duplicate is gone.
   symbols, dead-code elimination and `-fno-rtti` all stay. The five
   `sf::Texture::loadFromImage` calls that ignored their `[[nodiscard]]`
   result now check it and log — the build is warning-clean again.
+- **The size report crashed on a PowerShell pitfall** — its folder-size
+  helper was named `Cat`, but `cat` is a built-in PowerShell alias for
+  `Get-Content`, aliases resolve before function definitions, and
+  `Get-Content` refuses directories. Renamed to `SizeOf`; the first real
+  CI run now reads: raw exe **290 KB**, DLLs 30 files / **18.0 MB**
+  (`libopenal-1.dll` 2.7 MB and `libstdc++-6.dll` 2.6 MB on top), assets
+  ~1.2 MB — and UPX packs the 18.5 MB of binaries from there.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
