@@ -200,7 +200,10 @@ jobs:
             choco install innosetup -y --no-progress
             $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           }
-          & $iscc installer\wordman.iss
+          # The version comes from version.h (the same $VER that names the
+          # zip), so the setup exe can never say 0.1.2 while the zip says
+          # 0.1.3 again.
+          & $iscc "/DAppVersion=$env:VER" installer\wordman.iss
           $setup = Get-ChildItem "Wordman_v*-setup.exe" -ErrorAction SilentlyContinue
           if (-not $setup) { throw "SETUP EXE missing - the installer compile failed" }
           if ($setup.Length -lt 1MB) { throw "SETUP EXE looks empty: only $($setup.Length) bytes" }
