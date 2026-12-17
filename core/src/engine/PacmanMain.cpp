@@ -164,8 +164,7 @@ static int gameMain()
         check("main/assets/TxT/PressStart2P-Regular.ttf");
         for (const char* f : {"crackman.ttf", "crackman front.ttf", "crackman back.ttf"})
             check(std::string("main/assets/TxT/name/") + f);
-        for (const char* f : {"logo.png", "map.png"})
-            check(gfx + f);
+        check(gfx + "logo.png");                           // one maze file: map/map_full_.png below
         for (const char* f : {"map/map_full_.png", "map/food.png", "map/power_up.png"})
             check(gfx + f);
         for (const char* f : {"cherry", "strawberry", "orange", "apple", "melon", "galaxian", "key"})
@@ -220,8 +219,16 @@ static int gameMain()
         applyLetterbox(window, window.getSize());      // keep the 4:3 game area centered
     };
 
+    // The maze is decoded once and shared by the renderer and the hitbox:
+    // one asset on disk (map/map_full_.png), one image in memory.
+    sf::Image mazeImg;
+    if (!mazeImg.loadFromFile("main/assets/graphic/game/map/map_full_.png")) {
+        std::cerr << "[Main] Cannot load: main/assets/graphic/game/map/map_full_.png\n";
+        return 1;
+    }
+
     Map gameMap;
-    if (!gameMap.load("main/assets/graphic/game"))
+    if (!gameMap.load("main/assets/graphic/game", &mazeImg))
         return 1;
     gameMap.fitWithMargins({800, 600}, 24.f, 16.f);   // 3 HUD rows on top, 2 at the bottom
 
@@ -231,7 +238,7 @@ static int gameMain()
     eatSystem.setTransform(gameMap.getPosition(), gameMap.getScale());
 
     MapBox mapBox;
-    if (!mapBox.load("main/assets/graphic/game"))
+    if (!mapBox.buildFromImage(mazeImg))
         return 1;
     mapBox.setTransform(gameMap.getPosition(), gameMap.getScale());
     mapBox.setHitboxSize(6.f);
