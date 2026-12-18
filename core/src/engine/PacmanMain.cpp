@@ -242,6 +242,7 @@ static int gameMain()
     if (!mapBox.buildFromImage(mazeImg))
         return 1;
     mapBox.setTransform(gameMap.getPosition(), gameMap.getScale());
+    Panel::setDimWidth(static_cast<float>(mapBox.mazeWidth()));   // dim reaches the maze's right wall
     mapBox.setHitboxSize(6.f);
 
     const int totalDots = eatSystem.foodLeft() + eatSystem.powerLeft();
