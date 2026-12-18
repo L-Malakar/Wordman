@@ -56,6 +56,9 @@ public:
         return sf::FloatRect(m_origin, sf::Vector2f(m_mazeW * m_scale, m_h * m_scale));
     }
 
+    // Real maze width in map pixels (image width minus the empty right padding)
+    unsigned mazeWidth() const { return m_mazeW; }
+
 private:
     bool blockedMap(float mx, float my) const;
     bool tileOpen(float cx, float cy, int dx, int dy) const;
