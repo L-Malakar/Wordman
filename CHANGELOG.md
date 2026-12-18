@@ -116,6 +116,17 @@ by code that builds it, and every structural duplicate is gone.
   ~1.2 MB — and UPX packed the exe to **131 KB** (the zip guard, still
   assuming a 250 KB floor, false-fired on that good news; it now expects
   100 KB+).
+- **Double compression made the installer bigger, not smaller.** The
+  first full run measured the zip 8.94 → 7.70 MB (UPX wins against its
+  weak DEFLATE) but the setup 8.45 → 9.36 MB: Inno Setup's lzma2/max
+  already compresses raw binaries better than UPX, so handing it
+  pre-packed files only added UPX's decompression stubs. The packaging
+  step now runs `upx -d` (byte-exact restore) after the zip is built,
+  so the installer is compiled from the raw binaries again — back at
+  its ~8.5 MB floor — while the zip keeps the packed files. The setup
+  cannot go below ~8 MB no matter what: it must carry all 30 runtime
+  DLLs (18.0 MB) and the 1.2 MB of assets; the 1 MB class size belongs
+  to `Wordman.exe` itself (131 KB packed).
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
