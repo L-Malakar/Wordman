@@ -137,6 +137,14 @@ by code that builds it, and every structural duplicate is gone.
   imports, so the game cannot start with files missing. The size report
   now prints the full DLL list and UPX runs `--ultra-brute` for the
   last percent.
+- **A maze wall stayed bright under every dimmed menu** (player report,
+  confirmed with a screenshot): the exit dialog darkened everything
+  except two bright blue wall segments at the maze's right edge. The dim
+  layer was sized to the arcade's 224-pixel playfield, but this maze's
+  right wall sits one column further — the map image is 228 wide with
+  empty padding on the right — so that wall column slipped out of the
+  dim. The dim now uses the real maze width parsed from the map image
+  at startup, so menus darken the whole playfield whatever its size.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
