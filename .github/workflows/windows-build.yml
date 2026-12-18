@@ -232,9 +232,10 @@ jobs:
           # 6 GIF files since 0.1.3: Pac-Man move/death/intermission + 3 enemy
           # (one sprite set for all four ghosts, mirrored and recolored in code)
           if ($gifs -lt 6)  { throw "ZIP INCOMPLETE: only $gifs GIF animations" }
-          # stripped (-s) and UPX-packed, so the old 500 KB floor no longer
-          # applies; 250 KB still catches a truncated/failed exe
-          if ($exe.Length -lt 250KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
+          # stripped (-s) and UPX-packed, so the old 500 KB / 250 KB floors no
+          # longer apply; CI measures the packed exe at ~131 KB (290 KB raw),
+          # and 100 KB still catches a truncated or failed build
+          if ($exe.Length -lt 100KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
 
           # ---- build the Windows installer from the exact staged package ----
           # Inno Setup is preinstalled on GitHub's Windows runners; the
