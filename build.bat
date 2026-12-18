@@ -149,11 +149,9 @@ xcopy /y /d "%BIN%\libfreetype-6.dll"      "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libgcc_s_seh-1.dll"     "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libstdc++-6.dll"        "%OUT_DIR%\" >nul 2>nul
 xcopy /y /d "%BIN%\libwinpthread-1.dll"    "%OUT_DIR%\" >nul 2>nul
-:: Audio dependencies for sfml-audio
+:: Audio dependencies for sfml-audio (SFML 3 embeds its MP3/OGG/FLAC codecs
+:: inside libsfml-audio-3.dll, so libFLAC/libvorbis/libogg are not needed)
 xcopy /y /d "%BIN%\*openal*.dll"           "%OUT_DIR%\" >nul 2>nul
-xcopy /y /d "%BIN%\libFLAC*.dll"           "%OUT_DIR%\" >nul 2>nul
-xcopy /y /d "%BIN%\libvorbis*.dll"         "%OUT_DIR%\" >nul 2>nul
-xcopy /y /d "%BIN%\libogg*.dll"            "%OUT_DIR%\" >nul 2>nul
 
 :: ======================================================
 :: Refresh the Windows icon cache so the new exe icon shows up right away
