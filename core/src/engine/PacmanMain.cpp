@@ -327,6 +327,7 @@ static int gameMain()
     bool showWordSlot = false;
     bool showQuitConfirm = false;
     int  confirmWhat = 0;             // what YES means on the confirm screen: 0 exit, 1 restart, 2 menu, 3 reset scores, 4 uninstall
+    bool confirmPausedGame = false;   // the confirm froze a RUNNING game: CANCEL resumes it, the YES paths un-freeze too
     bool showSettings = false;
     bool scoresCleared = false;       // "SCORES RESET" is showing on the settings screen        // the settings screen (home page) is showing
 #ifdef _WIN32
@@ -438,6 +439,24 @@ static int gameMain()
         refreshSettings();
     };
 
+    // The confirm dialogs (exit / restart / back to menu) must never sit over
+    // a RUNNING game: freeze the simulation and the sound while they are up,
+    // and let CANCEL resume the game exactly where it was. The YES paths only
+    // need the sound resumed — setPausedState(false) alone would early-return
+    // (paused was never set by the dialog).
+    auto pauseBehindConfirm = [&]() {
+        if (gameState == GameState::Playing && !paused && !confirmPausedGame) {
+            confirmPausedGame = true;
+            audio.setPaused(true);
+        }
+    };
+    auto resumeBehindConfirm = [&]() {
+        if (confirmPausedGame) {
+            confirmPausedGame = false;
+            if (!paused) audio.setPaused(false);
+        }
+    };
+
     auto changeVolume = [&](float delta) {
         audio.changeVolume(delta);
         audio.play(Sfx::Nav);                    // a little tick per volume step
@@ -513,6 +532,7 @@ static int gameMain()
                 break;
             case Menus::BtnRetry:
                 if (paused) {                          // restart loses the running progress: ask first
+                    pauseBehindConfirm();
                     showQuitConfirm = true;
                     confirmWhat = 1;
                     Menus::buildConfirm(quitPanel, "RESTART THE", "GAME?");
@@ -523,6 +543,7 @@ static int gameMain()
             case Menus::BtnNext:   nextLevelRequested = true; break;
             case Menus::BtnMenu:
                 if (paused) {                          // leaving a running game: ask first
+                    pauseBehindConfirm();
                     showQuitConfirm = true;
                     confirmWhat = 2;
                     Menus::buildConfirm(quitPanel, "BACK TO THE", "MENU?");
@@ -536,6 +557,7 @@ static int gameMain()
                 Menus::buildSettings(settingsPanel, audio.volume() / 100.f, audio.muted(), fullscreen, scoresCleared, canUninstall);
                 break;
             case Menus::BtnQuit:
+                pauseBehindConfirm();                  // never decide over a running game
                 showQuitConfirm = true;                // ask first
                 confirmWhat = 0;
                 Menus::buildConfirm(quitPanel, "DO YOU WANT", "TO EXIT?");
@@ -564,11 +586,13 @@ static int gameMain()
                     showQuitConfirm = true;
                     Menus::buildConfirm(quitPanel, "UNINSTALL", "WORD-MAN?");
                 } else if (confirmWhat == 1) {                // confirmed: restart the run from level 1
+                    resumeBehindConfirm();                    // the frozen game ends here: un-freeze the sound
                     setPausedState(false);
                     wantSpin = wordModeActive;
                     wordRoundNeeded = true;
                     startNewGame();
                 } else if (confirmWhat == 2) {         // confirmed: back to the title menu
+                    resumeBehindConfirm();             // un-freeze the sound; the menu has its own music
                     setPausedState(false);
                     showModeSelect = false;
                     modeComingSoon = false;
@@ -599,7 +623,11 @@ static int gameMain()
                     window.close();
                 }
                 break;
-            case Menus::BtnQuitCancel: uiSfx = Sfx::Back; showQuitConfirm = false; break;
+            case Menus::BtnQuitCancel:
+                uiSfx = Sfx::Back;
+                showQuitConfirm = false;
+                resumeBehindConfirm();                 // CANCEL = back into the running game
+                break;
             case Menus::BtnInfo:   showInfo = true;  break;
             case Menus::BtnAbout:  showAbout = true; break;
             case Menus::BtnAboutBack: uiSfx = Sfx::Back; showAbout = false; break;
@@ -706,7 +734,7 @@ static int gameMain()
         const bool menuScreen = showQuitConfirm || showKeyBinds || showSettings ||
                                 showModeSelect || showInfo || showAbout;
         if (menuScreen) audio.play(Sfx::Back);   // a screen closes: falling tone
-        if (showQuitConfirm)      showQuitConfirm = false;
+        if (showQuitConfirm)      { showQuitConfirm = false; resumeBehindConfirm(); }
         else if (showKeyBinds)    { const bool backToPass = bindsFromPass;
                                     showKeyBinds = false; bindsFromPass = false;
                                     if (!backToPass) { showSettings = true; scoresCleared = false;
@@ -735,7 +763,7 @@ static int gameMain()
                 lastPanel = cur;
             }
         }                      // keeps running while the game is paused
-        if (paused) dt = 0.f;
+        if (paused || confirmPausedGame) dt = 0.f;   // the confirm dialog freezes the game too
         if (volumeToast > 0.f) volumeToast -= realDt;
         mouseIdle += realDt;
         if (showSettings) volumeToast = 0.f;      // the settings screen shows the volume itself
@@ -864,7 +892,8 @@ static int gameMain()
                 {
                     bool escConsumed = false;
                     if (key->code == sf::Keyboard::Key::Escape && showQuitConfirm) {
-                        showQuitConfirm = false;       // Esc = cancel the confirm (do not also unpause)
+                        showQuitConfirm = false;       // Esc = cancel the confirm
+                        resumeBehindConfirm();         // ...and the frozen game runs again
                         escConsumed = true;
                         audio.play(Sfx::Back);
                     }
@@ -971,7 +1000,8 @@ static int gameMain()
         // Auto-pause: the window lost focus (Alt-Tab, another window opened,
         // the About page opened a link in the browser). The game freezes
         // exactly like a manual pause until the player resumes it.
-        if (!window.hasFocus() && gameState == GameState::Playing && !paused)
+        if (!window.hasFocus() && gameState == GameState::Playing && !paused &&
+            !showQuitConfirm)                    // the confirm already froze everything
             setPausedState(true);
 
         player.handleInput();
@@ -1179,7 +1209,7 @@ static int gameMain()
 
         // Siren / power-up / eyes loops (only while the game is running)
         audio.update();
-        if (!paused)
+        if (!paused && !confirmPausedGame)
             audio.updateBackground(gameState == GameState::Playing,
                                    enemies.anyEaten(), enemies.anyFrightened(),
                                    eatSystem.foodLeft() + eatSystem.powerLeft(), totalDots);
