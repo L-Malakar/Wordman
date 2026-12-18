@@ -17,6 +17,10 @@ public:
     void setTransform(sf::Vector2f origin, float scale) { m_origin = origin; m_scale = scale; }
     void clear();
     void setDim(int alpha) { m_dim = alpha; }           // 0..255 black layer over the whole game
+    // Width (map pixels) the dim layer covers. Set once from MapBox's real maze
+    // width: the maze's right wall sits one column past the arcade's 224-wide
+    // playfield and used to stay bright under every dimmed menu.
+    static void setDimWidth(float mapPixels) { s_dimW = mapPixels; }
 
     void addText(const std::string& text, sf::Vector2f mapPos, sf::Color color,
                  float size = 8.f, Align align = Align::Center);
@@ -66,4 +70,6 @@ private:
 
     sf::Vector2f m_origin{0.f, 0.f};
     float m_scale = 1.f;
+
+    static inline float s_dimW = 224.f;    // arcade width until the map is parsed
 };
