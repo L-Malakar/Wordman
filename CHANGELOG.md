@@ -127,6 +127,16 @@ by code that builds it, and every structural duplicate is gone.
   cannot go below ~8 MB no matter what: it must carry all 30 runtime
   DLLs (18.0 MB) and the 1.2 MB of assets; the 1 MB class size belongs
   to `Wordman.exe` itself (131 KB packed).
+- **Three codec DLLs shipped but were never loaded.** The bundling step
+  copied `libFLAC.dll`, the two `libvorbis` DLLs and `libogg.dll` for
+  sfml-audio — correct for SFML 2, whose audio codecs lived in separate
+  libraries, but SFML 3 embeds dr_mp3/dr_flac/stb_vorbis inside
+  `libsfml-audio-3.dll`, so nothing in the package imports them
+  (~1.3 MB raw). Removed from `build.bat` and CI; the recursive `ldd`
+  fixpoint is the safety net — it re-copies anything the game actually
+  imports, so the game cannot start with files missing. The size report
+  now prints the full DLL list and UPX runs `--ultra-brute` for the
+  last percent.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
