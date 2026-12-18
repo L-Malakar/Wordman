@@ -145,6 +145,16 @@ by code that builds it, and every structural duplicate is gone.
   empty padding on the right — so that wall column slipped out of the
   dim. The dim now uses the real maze width parsed from the map image
   at startup, so menus darken the whole playfield whatever its size.
+- **The exit/quit dialog now pauses the game behind it** (user request):
+  the freeze used to come only from the pause menu that opens the
+  dialog, so what happened behind a confirm depended on the path taken —
+  a dialog over a live game left the run going (sirens howling, ghosts
+  moving, a death possible while you were deciding). Opening "DO YOU
+  WANT TO EXIT?", "RESTART THE GAME?" or "BACK TO THE MENU?" now
+  freezes the simulation and the sound itself, and CANCEL resumes the
+  run exactly where it was; the YES paths un-freeze the sound before
+  restarting or leaving. No path can leave the game running behind a
+  dialog any more.
 
 Deliberately not touched: the ghost GIFs keep their eye frames per
 direction (up/down stay separate — the eyes look where he moves).
