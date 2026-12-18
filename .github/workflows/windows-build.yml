@@ -159,6 +159,11 @@ jobs:
           # a hair slower (in-place decompression at load). This is the same
           # game byte-for-byte after decompression; delete the loop below to
           # ship unpacked.
+          # The PACKED files go into the zip only (its DEFLATE is weak and
+          # gains ~15% from UPX). The installer is compiled from the RAW
+          # binaries - the packaging step runs "upx -d" first, because Inno
+          # Setup's lzma2/max beats UPX and packing for it made the setup
+          # BIGGER (measured: 8.45 MB raw vs 9.36 MB packed).
           foreach ($t in (Get-ChildItem Wordman -File |
                           Where-Object { $_.Extension -in ".exe", ".dll" })) {
             upx --best --no-progress $t.FullName
@@ -236,6 +241,22 @@ jobs:
           # longer apply; CI measures the packed exe at ~131 KB (290 KB raw),
           # and 100 KB still catches a truncated or failed build
           if ($exe.Length -lt 100KB) { throw "ZIP INCOMPLETE: Wordman.exe is only $($exe.Length) bytes" }
+
+          # ---- restore the UNPACKED binaries for the installer ----
+          # The zip is already built from the packed files (UPX gains ~15%
+          # against its weak DEFLATE). Inno Setup is the opposite: its
+          # lzma2/max compresses raw binaries better than UPX, so packing
+          # for it made the setup grow (measured 8.45 -> 9.36 MB). upx -d
+          # restores the originals byte-exact before ISCC compiles.
+          if (-not (Get-Command upx -ErrorAction SilentlyContinue)) {
+            Write-Host "UPX not found - installing via Chocolatey"
+            choco install upx -y --no-progress
+          }
+          foreach ($t in (Get-ChildItem "Wordman" -File |
+                          Where-Object { $_.Extension -in ".exe", ".dll" })) {
+            upx -d --no-progress $t.FullName
+          }
+          Write-Host ("binaries restored raw for the installer: {0:N1} MB" -f ((Get-ChildItem "Wordman" -File | Where-Object { $_.Extension -in ".exe",".dll" } | Measure-Object Length -Sum).Sum/1MB))
 
           # ---- build the Windows installer from the exact staged package ----
           # Inno Setup is preinstalled on GitHub's Windows runners; the
