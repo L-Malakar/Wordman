@@ -125,7 +125,10 @@ void Panel::drawRect(sf::RenderTarget& t, sf::FloatRect rect, sf::Color fill,
 
 void Panel::draw(sf::RenderTarget& target) {
     if (m_dim > 0)                                         // darken the whole game area
-        drawRect(target, sf::FloatRect({0.f, -24.f}, {224.f, 288.f}),
+        // s_dimW is the real maze width (set from MapBox at startup); the hard
+        // coded arcade width 224 stopped one column short of the maze's right
+        // wall, so that blue line stayed bright under every dimmed menu
+        drawRect(target, sf::FloatRect({0.f, -24.f}, {s_dimW, 288.f}),
                  sf::Color(0, 0, 0, static_cast<std::uint8_t>(m_dim)), sf::Color::Transparent, 0.f);
 
     for (const TextItem& t : m_texts)
